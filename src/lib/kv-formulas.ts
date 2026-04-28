@@ -12,9 +12,15 @@ export function kvBytesPerTokenPerLayer(arch: Architecture, quant: QuantLevel): 
       return 2 * arch.num_kv_heads * arch.head_dim * bpe;
     case 'mqa':
       return 2 * 1 * arch.head_dim * bpe;
-    case 'mla':
+    case 'mla': {
+      if (!arch.mla) {
+        throw new Error('kvBytesPerTokenPerLayer: mla subsection missing for attention=mla');
+      }
+      return (arch.mla.kv_lora_rank + arch.mla.qk_rope_head_dim) * bpe;
+    }
     case 'hybrid':
-      throw new Error(`kvBytesPerTokenPerLayer: ${arch.attention} not yet implemented`);
+      // MVP approximation: treat hybrid as GQA-equivalent (upper bound, ignores sliding-window discount)
+      return 2 * arch.num_kv_heads * arch.head_dim * bpe;
     default: {
       const _exhaustive: never = arch.attention;
       throw new Error(`unknown attention: ${_exhaustive as string}`);

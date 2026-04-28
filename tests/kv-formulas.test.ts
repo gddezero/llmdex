@@ -42,3 +42,41 @@ describe('kvBytesPerTokenPerLayer · simple attention', () => {
     expect(kvBytesPerTokenPerLayer(arch, 'fp16')).toBe(512);
   });
 });
+
+const mlaArch = {
+  ...baseArch,
+  attention: 'mla' as const,
+  num_attention_heads: 128,
+  num_kv_heads: 128,
+  head_dim: 128,
+  mla: {
+    kv_lora_rank: 512,
+    qk_rope_head_dim: 64,
+    qk_nope_head_dim: 128,
+    v_head_dim: 128,
+  },
+} satisfies Model['architecture'];
+
+describe('kvBytesPerTokenPerLayer · MLA', () => {
+  it('MLA fp16: (kv_lora_rank + qk_rope_head_dim) × bpe', () => {
+    // (512 + 64) × 2 = 1152
+    expect(kvBytesPerTokenPerLayer(mlaArch, 'fp16')).toBe(1152);
+  });
+
+  it('MLA fp8: half of fp16', () => {
+    expect(kvBytesPerTokenPerLayer(mlaArch, 'fp8')).toBe(576);
+  });
+
+  it('MLA missing mla subsection throws', () => {
+    const broken = { ...mlaArch, mla: undefined };
+    expect(() => kvBytesPerTokenPerLayer(broken, 'fp16')).toThrow(/mla.*missing/i);
+  });
+});
+
+describe('kvBytesPerTokenPerLayer · Hybrid', () => {
+  it('hybrid uses GQA approximation (2 × num_kv_heads × head_dim × bpe)', () => {
+    const arch = { ...baseArch, attention: 'hybrid' as const, num_kv_heads: 16, head_dim: 256 };
+    // 2 × 16 × 256 × 2 = 16384
+    expect(kvBytesPerTokenPerLayer(arch, 'fp16')).toBe(16384);
+  });
+});
