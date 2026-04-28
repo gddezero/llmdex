@@ -1,4 +1,4 @@
-import type { Model, QuantLevel } from './schema';
+import type { Model, QuantLevel, AttentionKind } from './schema';
 import { bytesPerElem } from './quant';
 
 type Architecture = Model['architecture'];
@@ -26,4 +26,45 @@ export function kvBytesPerTokenPerLayer(arch: Architecture, quant: QuantLevel): 
       throw new Error(`unknown attention: ${_exhaustive as string}`);
     }
   }
+}
+
+export interface KvFormulaResult {
+  bytes_per_token_per_layer: number;
+  source: 'formula' | 'override' | 'custom';
+  attention: AttentionKind | 'custom';
+  notes?: string;
+}
+
+export function kvPerTokenPerLayer(model: Model, quant: QuantLevel): KvFormulaResult {
+  const override = model.kv_cache.override_bytes_per_token_per_layer[quant];
+  const customKind = model.kv_cache.custom_attention_kind;
+
+  if (customKind != null) {
+    if (override == null) {
+      throw new Error(
+        `kvPerTokenPerLayer: custom_attention_kind="${customKind}" requires override_bytes_per_token_per_layer.${quant}`,
+      );
+    }
+    return {
+      bytes_per_token_per_layer: override,
+      source: 'custom',
+      attention: 'custom',
+      notes: model.kv_cache.notes_en || undefined,
+    };
+  }
+
+  if (override != null) {
+    return {
+      bytes_per_token_per_layer: override,
+      source: 'override',
+      attention: model.architecture.attention,
+      notes: model.kv_cache.notes_en || undefined,
+    };
+  }
+
+  return {
+    bytes_per_token_per_layer: kvBytesPerTokenPerLayer(model.architecture, quant),
+    source: 'formula',
+    attention: model.architecture.attention,
+  };
 }

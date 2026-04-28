@@ -80,3 +80,103 @@ describe('kvBytesPerTokenPerLayer · Hybrid', () => {
     expect(kvBytesPerTokenPerLayer(arch, 'fp16')).toBe(16384);
   });
 });
+
+import { kvPerTokenPerLayer, type KvFormulaResult } from '../src/lib/kv-formulas';
+
+function makeModel(overrides: Partial<Model>): Model {
+  const base: Model = {
+    slug: 'test-model',
+    family: 'test',
+    display_name: 'Test',
+    release_date: '2026-01-01',
+    license: 'mit',
+    hf_repo: 'test/test',
+    homepage: '',
+    i18n: { zh: { tagline: 'a' }, en: { tagline: 'b' } },
+    external_links: { raschka_gallery: '', hf_blog: '', paper: '' },
+    architecture: { ...baseArch, attention: 'gqa', num_kv_heads: 8 },
+    params: { total: 1000000, active: 1000000, embedding: 1000 },
+    kv_cache: {
+      override_bytes_per_token_per_layer: { fp16: null, fp8: null, int4: null },
+      custom_attention_kind: null,
+      source: '',
+      notes_zh: '',
+      notes_en: '',
+    },
+    activation_overhead: { override_gb_per_card: null },
+    deployment_recipes: [],
+    sources: [
+      { kind: 'huggingface_config', url: 'https://x/config.json', fetched_at: '2026-04-28' },
+    ],
+  };
+  return { ...base, ...overrides };
+}
+
+describe('kvPerTokenPerLayer · public API', () => {
+  it('uses formula when no override and no custom_attention_kind', () => {
+    const m = makeModel({});
+    const r = kvPerTokenPerLayer(m, 'fp16');
+    expect(r.source).toBe('formula');
+    expect(r.attention).toBe('gqa');
+    expect(r.bytes_per_token_per_layer).toBe(4096);
+  });
+
+  it('uses override when override_bytes[quant] is non-null', () => {
+    const m = makeModel({
+      kv_cache: {
+        override_bytes_per_token_per_layer: { fp16: 999, fp8: null, int4: null },
+        custom_attention_kind: null,
+        source: 'paper',
+        notes_zh: '',
+        notes_en: '',
+      },
+    });
+    const r = kvPerTokenPerLayer(m, 'fp16');
+    expect(r.source).toBe('override');
+    expect(r.bytes_per_token_per_layer).toBe(999);
+  });
+
+  it('uses formula for fp8 even when fp16 has override (per-quant)', () => {
+    const m = makeModel({
+      kv_cache: {
+        override_bytes_per_token_per_layer: { fp16: 999, fp8: null, int4: null },
+        custom_attention_kind: null,
+        source: '',
+        notes_zh: '',
+        notes_en: '',
+      },
+    });
+    const r = kvPerTokenPerLayer(m, 'fp8');
+    expect(r.source).toBe('formula');
+    expect(r.bytes_per_token_per_layer).toBe(2048);
+  });
+
+  it('custom_attention_kind requires override', () => {
+    const m = makeModel({
+      kv_cache: {
+        override_bytes_per_token_per_layer: { fp16: null, fp8: null, int4: null },
+        custom_attention_kind: 'differential-attention',
+        source: '',
+        notes_zh: '',
+        notes_en: '',
+      },
+    });
+    expect(() => kvPerTokenPerLayer(m, 'fp16')).toThrow(/custom_attention_kind.*requires.*override/i);
+  });
+
+  it('custom_attention_kind with matching override returns custom source', () => {
+    const m = makeModel({
+      kv_cache: {
+        override_bytes_per_token_per_layer: { fp16: 777, fp8: 388, int4: null },
+        custom_attention_kind: 'differential-attention',
+        source: 'measurement',
+        notes_zh: '',
+        notes_en: '',
+      },
+    });
+    const r = kvPerTokenPerLayer(m, 'fp16');
+    expect(r.source).toBe('custom');
+    expect(r.attention).toBe('custom');
+    expect(r.bytes_per_token_per_layer).toBe(777);
+  });
+});
