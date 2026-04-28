@@ -1,14 +1,15 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { dirname, resolve } from 'node:path';
+import { dirname, resolve as resolvePath } from 'node:path';
 import { parse as parseYaml } from 'yaml';
 import type { ZodIssue } from 'zod';
 import { ModelSchema, GPUSchema } from '../src/lib/schema';
+import { loadYaml, loadAllInDir } from '../src/lib/load';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const fixture = (name: string) =>
-  parseYaml(readFileSync(resolve(__dirname, 'fixtures', name), 'utf-8'));
+  parseYaml(readFileSync(resolvePath(__dirname, 'fixtures', name), 'utf-8'));
 
 describe('ModelSchema', () => {
   it('parses a minimal valid dense model fixture', () => {
@@ -75,5 +76,21 @@ describe('GPUSchema', () => {
     data.memory.capacity_gb = -1;
     const result = GPUSchema.safeParse(data);
     expect(result.success).toBe(false);
+  });
+});
+
+describe('YAML loader', () => {
+  const fixturesDir = resolvePath(__dirname, 'fixtures');
+
+  it('loadYaml parses a single file', () => {
+    const data = loadYaml<{ slug: string }>(resolvePath(fixturesDir, 'valid-dense.yaml'));
+    expect(data).toMatchObject({ slug: 'gemma-4-test' });
+  });
+
+  it('loadAllInDir returns all yaml files with paths', () => {
+    const items = loadAllInDir(fixturesDir);
+    const paths = items.map((i: { path: string }) => i.path).sort();
+    expect(paths.length).toBeGreaterThanOrEqual(3);
+    expect(paths.every((p: string) => p.endsWith('.yaml'))).toBe(true);
   });
 });
