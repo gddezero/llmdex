@@ -24,6 +24,18 @@ LLMdex = LLM Index。**面向部署的**主流开源大模型 × NVIDIA 数据�
 - **GPU × 模型部署配方索引**：覆盖 H100 80GB、H200 141GB、B200 180GB、GB200 192GB、GB300 279GB，MVP 配方 = 指向 sglang / vLLM 官方页面的引用链接 + 1 句话注释
 - 收录模型的**计算所必需的硬规格字段**（参数、层数、attention 类型、MoE 配置等），但不重写架构叙述 / 不重做架构图（→ 外链 Raschka）
 
+#### 架构字段 vs 架构教育（必须分清）
+
+| 内容 | LLMdex 处理 |
+|---|---|
+| 架构 schema 字段（attention 类型 / num_layers / num_heads / MLA 子段 / MoE 子段 / params 等） | ✅ **站内保留**，是所有计算器的输入；详情页有 1 个紧凑"Specs"小区块用 5–10 行表格透明展示这些字段 |
+| 架构叙述长文 | ❌ 不写，外链 Raschka |
+| 架构图 / 流程图 | ❌ 不画，外链 Raschka |
+| 设计历史 / 演化讨论 | ❌ 不写，外链 Raschka |
+| from-scratch 实现代码 | ❌ 不写，外链 Raschka |
+
+**关键决策**：删掉任何一个 schema 字段都会让相应模型在某些 GPU/quant/parallelism 组合下算不出 KV / 显存 / TP 上限。所以 schema 字段是**功能必需品**，不是"架构教育"，不可省略。
+
 ### 1.3 不做（YAGNI）
 
 - 不收录闭源模型（GPT / Claude / Gemini 等）
@@ -620,7 +632,7 @@ jobs:
 
 ## 8. 与友站的关系
 
-**Raschka's [LLM Architecture Gallery](https://sebastianraschka.com/llm-architecture-gallery/)**：架构教育的事实标准，覆盖 68+ 模型架构图 / config / from-scratch 实现。LLMdex 不重做架构内容：
+**Raschka's [LLM Architecture Gallery](https://sebastianraschka.com/llm-architecture-gallery/)**：架构教育的事实标准，覆盖 68+ 模型架构图 / config / from-scratch 实现。LLMdex 不重做架构**教育内容**（叙述、图、历史、实现代码），但保留架构 **schema 字段**（计算器必需输入，详情页有紧凑 Specs 区块展示）：
 
 - 每个模型详情页头部固定一个 callout 外链到 Raschka 对应模型锚点（"📖 想看架构图、设计史、from-scratch 实现 → Raschka's gallery"）
 - about 页正面致谢 Raschka，明确分工："Raschka for architecture, LLMdex for deployment"
