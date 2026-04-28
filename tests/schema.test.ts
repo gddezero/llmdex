@@ -44,4 +44,14 @@ describe('ModelSchema cross-field constraints', () => {
       expect(messages).toMatch(/experts_per_token/i);
     }
   });
+
+  it('rejects params.embedding > params.total', () => {
+    const data = fixture('invalid-embedding-gt-total.yaml');
+    const result = ModelSchema.safeParse(data);
+    expect(result.success).toBe(false);
+    if (!result.success) {
+      const messages = result.error.issues.map((i: ZodIssue) => i.message).join(' | ');
+      expect(messages).toMatch(/embedding.*<=.*total/);
+    }
+  });
 });

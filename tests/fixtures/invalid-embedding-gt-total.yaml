@@ -1,0 +1,61 @@
+slug: gemma-4-test
+family: gemma
+display_name: Gemma 4 (test)
+release_date: 2026-03-01
+license: gemma-license
+hf_repo: google/gemma-4-test
+homepage: https://blog.google/...
+
+i18n:
+  zh:
+    tagline: Gemma 4 测试样本
+  en:
+    tagline: Gemma 4 test sample
+
+external_links:
+  raschka_gallery: https://sebastianraschka.com/llm-architecture-gallery/#gemma-4
+  hf_blog: ""
+  paper: ""
+
+architecture:
+  type: dense
+  attention: gqa
+  num_layers: 28
+  hidden_size: 3584
+  intermediate_size: 14336
+  num_attention_heads: 16
+  num_kv_heads: 8
+  head_dim: 256
+  vocab_size: 256000
+  max_position_embeddings: 131072
+  tie_word_embeddings: true
+
+params:
+  total: 27000000000
+  active: 27000000000
+  embedding: 999999999999
+
+kv_cache:
+  override_bytes_per_token_per_layer:
+    fp16: null
+    fp8: null
+    int4: null
+  custom_attention_kind: null
+  source: ""
+  notes_zh: ""
+  notes_en: ""
+
+activation_overhead:
+  override_gb_per_card: null
+
+deployment_recipes:
+  - gpu: h200-141gb
+    sglang_url: https://docs.vllm.ai/example
+    vllm_url: https://docs.vllm.ai/example
+    notes_zh: 单卡可起
+    notes_en: Fits on a single card
+
+sources:
+  - kind: huggingface_config
+    url: https://huggingface.co/google/gemma-4-test/blob/main/config.json
+    fetched_at: 2026-04-20
