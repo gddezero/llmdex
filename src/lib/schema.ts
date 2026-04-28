@@ -137,11 +137,12 @@ export const ModelSchema = ModelSchemaBase.superRefine((m, ctx) => {
 
   // first_k_dense_replace < num_layers
   if (m.architecture.moe) {
-    if (m.architecture.moe.first_k_dense_replace >= m.architecture.num_layers) {
+    const fkdr = m.architecture.moe.first_k_dense_replace;
+    if (fkdr >= m.architecture.num_layers) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ['architecture', 'moe', 'first_k_dense_replace'],
-        message: `first_k_dense_replace must be < num_layers`,
+        message: `first_k_dense_replace (${fkdr}) must be < num_layers (${m.architecture.num_layers})`,
       });
     }
   }
