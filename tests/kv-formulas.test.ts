@@ -81,7 +81,7 @@ describe('kvBytesPerTokenPerLayer · Hybrid', () => {
   });
 });
 
-import { kvPerTokenPerLayer, type KvFormulaResult } from '../src/lib/kv-formulas';
+import { kvPerTokenPerLayer } from '../src/lib/kv-formulas';
 
 function makeModel(overrides: Partial<Model>): Model {
   const base: Model = {
