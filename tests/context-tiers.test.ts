@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { buildKvTable, CONTEXT_TIERS } from '../src/lib/context-tiers';
+import { buildKvTable, CONTEXT_TIERS, type KvTableRow } from '../src/lib/context-tiers';
 import type { Model } from '../src/lib/schema';
 
 const gqaModel: Model = {
@@ -55,7 +55,7 @@ describe('buildKvTable', () => {
 
   it('tier row = per_token × context_tokens', () => {
     const rows = buildKvTable(gqaModel);
-    const oneK = rows.find((r) => r.context_tokens === 1_000);
+    const oneK = rows.find((r: KvTableRow) => r.context_tokens === 1_000);
     expect(oneK).toBeDefined();
     expect(oneK!.fp16_bytes).toBe(131072 * 1000);
   });
@@ -66,7 +66,7 @@ describe('buildKvTable', () => {
 
   it('row order: per_token, then tiers ascending', () => {
     const rows = buildKvTable(gqaModel);
-    const orderedTiers = rows.slice(1).map((r) => r.context_tokens);
+    const orderedTiers = rows.slice(1).map((r: KvTableRow) => r.context_tokens);
     expect(orderedTiers).toEqual([...CONTEXT_TIERS]);
   });
 });
