@@ -27,8 +27,8 @@ export function simulateAgent(input: AgentSimInput): AgentSimResult {
   if (input.prefixCacheHitRate < 0 || input.prefixCacheHitRate > 1) {
     throw new Error('simulateAgent: prefixCacheHitRate must be in [0, 1]');
   }
-  if (input.concurrentSessions < 1) {
-    throw new Error('simulateAgent: concurrentSessions must be >= 1');
+  if (input.concurrentSessions < 1 || !Number.isInteger(input.concurrentSessions)) {
+    throw new Error('simulateAgent: concurrentSessions must be an integer >= 1');
   }
 
   const perRound = input.inputTokensPerRound + input.outputTokensPerRound;

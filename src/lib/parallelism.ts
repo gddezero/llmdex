@@ -20,16 +20,15 @@ export function validateParallelism(model: Model, plan: ParallelismPlan): Parall
   const issues: ParallelismIssue[] = [];
   const worldSize = plan.TP * plan.EP * plan.DP;
 
-  if (worldSize !== plan.num_cards) {
-    issues.push({
-      code: 'world_size_mismatch',
-      message: `TP × EP × DP (${plan.TP} × ${plan.EP} × ${plan.DP} = ${worldSize}) must equal num_cards (${plan.num_cards})`,
-    });
-  }
   if (worldSize > plan.num_cards) {
     issues.push({
       code: 'world_size_exceeds_cards',
       message: `world_size ${worldSize} exceeds num_cards ${plan.num_cards}`,
+    });
+  } else if (worldSize !== plan.num_cards) {
+    issues.push({
+      code: 'world_size_mismatch',
+      message: `TP × EP × DP (${plan.TP} × ${plan.EP} × ${plan.DP} = ${worldSize}) must equal num_cards (${plan.num_cards})`,
     });
   }
 
