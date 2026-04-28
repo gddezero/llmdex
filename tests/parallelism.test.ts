@@ -1,6 +1,5 @@
 import { describe, it, expect } from 'vitest';
 import { validateParallelism, type ParallelismIssue } from '../src/lib/parallelism';
-import type { ParallelismPlan } from '../src/lib/weights';
 import type { Model } from '../src/lib/schema';
 
 function denseModel(): Model {
