@@ -6,7 +6,7 @@
       "@lib/*": ["src/lib/*"],
       "@data/*": ["data/*"]
     },
-    "types": ["node"],
+    "types": ["node", "vitest"],
     "noUncheckedIndexedAccess": true
   },
   "include": ["src", "scripts", "tests", "*.ts", "*.mjs"]
