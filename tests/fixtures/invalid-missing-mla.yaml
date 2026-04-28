@@ -1,0 +1,70 @@
+slug: deepseek-v3.2-test
+family: deepseek
+display_name: DeepSeek V3.2 (test)
+release_date: 2026-02-15
+license: deepseek-license
+hf_repo: deepseek-ai/DeepSeek-V3.2
+homepage: https://deepseek.com/
+
+i18n:
+  zh:
+    tagline: 671B 参数 MoE，激活 37B，MLA 注意力
+  en:
+    tagline: 671B MoE with 37B active, MLA attention
+
+external_links:
+  raschka_gallery: https://sebastianraschka.com/llm-architecture-gallery/#deepseek-v3
+  hf_blog: ""
+  paper: https://arxiv.org/abs/2412.19437
+
+architecture:
+  type: moe
+  attention: mla
+  num_layers: 61
+  hidden_size: 7168
+  intermediate_size: 18432
+  num_attention_heads: 128
+  num_kv_heads: 128
+  head_dim: 128
+  vocab_size: 129280
+  max_position_embeddings: 163840
+  tie_word_embeddings: false
+  moe:
+    num_experts: 256
+    num_experts_per_token: 8
+    num_shared_experts: 1
+    expert_intermediate_size: 2048
+    first_k_dense_replace: 3
+
+params:
+  total: 671000000000
+  active: 37000000000
+  embedding: 1853521920
+
+kv_cache:
+  override_bytes_per_token_per_layer:
+    fp16: null
+    fp8: null
+    int4: null
+  custom_attention_kind: null
+  source: ""
+  notes_zh: ""
+  notes_en: ""
+
+activation_overhead:
+  override_gb_per_card: null
+
+deployment_recipes:
+  - gpu: h200-141gb
+    sglang_url: https://docs.sglang.ai/example
+    vllm_url: https://docs.vllm.ai/example
+    notes_zh: 推荐 8×H200 单节点，TP8+EP8
+    notes_en: Recommended 8×H200 single-node, TP8+EP8
+
+sources:
+  - kind: huggingface_config
+    url: https://huggingface.co/deepseek-ai/DeepSeek-V3.2/blob/main/config.json
+    fetched_at: 2026-04-20
+  - kind: paper
+    url: https://arxiv.org/abs/2412.19437
+    fetched_at: 2026-04-20

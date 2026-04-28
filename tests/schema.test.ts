@@ -16,3 +16,31 @@ describe('ModelSchema', () => {
     expect(result.success).toBe(true);
   });
 });
+
+describe('ModelSchema cross-field constraints', () => {
+  it('parses MoE + MLA model', () => {
+    const data = fixture('valid-moe-mla.yaml');
+    const result = ModelSchema.safeParse(data);
+    expect(result.success).toBe(true);
+  });
+
+  it('rejects attention=mla without mla subsection', () => {
+    const data = fixture('invalid-missing-mla.yaml');
+    const result = ModelSchema.safeParse(data);
+    expect(result.success).toBe(false);
+    if (!result.success) {
+      const messages = result.error.issues.map((i) => i.message).join(' | ');
+      expect(messages).toMatch(/mla.*required/i);
+    }
+  });
+
+  it('rejects num_experts_per_token > num_experts', () => {
+    const data = fixture('invalid-experts-per-token.yaml');
+    const result = ModelSchema.safeParse(data);
+    expect(result.success).toBe(false);
+    if (!result.success) {
+      const messages = result.error.issues.map((i) => i.message).join(' | ');
+      expect(messages).toMatch(/experts_per_token/i);
+    }
+  });
+});

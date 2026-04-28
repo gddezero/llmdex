@@ -86,7 +86,7 @@ const SourceSchema = z.object({
   fetched_at: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'must be YYYY-MM-DD'),
 });
 
-export const ModelSchema = z.object({
+const ModelSchemaBase = z.object({
   slug: z.string().regex(/^[a-z0-9][a-z0-9.\-]*$/, 'slug must be lowercase kebab/dot'),
   family: z.string().min(1),
   display_name: z.string().min(1),
@@ -102,6 +102,91 @@ export const ModelSchema = z.object({
   activation_overhead: ActivationOverheadSchema,
   deployment_recipes: z.array(RecipeSchema),
   sources: z.array(SourceSchema).min(1),
+});
+
+export const ModelSchema = ModelSchemaBase.superRefine((m, ctx) => {
+  // MLA attention requires mla.* subsection
+  if (m.architecture.attention === 'mla' && !m.architecture.mla) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ['architecture', 'mla'],
+      message: 'mla subsection is required when architecture.attention === "mla"',
+    });
+  }
+
+  // MoE type requires moe.* subsection
+  if (m.architecture.type === 'moe' && !m.architecture.moe) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ['architecture', 'moe'],
+      message: 'moe subsection is required when architecture.type === "moe"',
+    });
+  }
+
+  // num_experts_per_token <= num_experts
+  if (m.architecture.moe) {
+    const { num_experts, num_experts_per_token } = m.architecture.moe;
+    if (num_experts_per_token > num_experts) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['architecture', 'moe', 'num_experts_per_token'],
+        message: `num_experts_per_token (${num_experts_per_token}) must be <= num_experts (${num_experts})`,
+      });
+    }
+  }
+
+  // first_k_dense_replace < num_layers
+  if (m.architecture.moe) {
+    if (m.architecture.moe.first_k_dense_replace >= m.architecture.num_layers) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['architecture', 'moe', 'first_k_dense_replace'],
+        message: `first_k_dense_replace must be < num_layers`,
+      });
+    }
+  }
+
+  // params.embedding <= params.total
+  if (m.params.embedding > m.params.total) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ['params', 'embedding'],
+      message: `params.embedding (${m.params.embedding}) must be <= params.total (${m.params.total})`,
+    });
+  }
+
+  // params.active <= params.total
+  if (m.params.active > m.params.total) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ['params', 'active'],
+      message: `params.active (${m.params.active}) must be <= params.total (${m.params.total})`,
+    });
+  }
+
+  // GQA: num_attention_heads % num_kv_heads === 0
+  if (m.architecture.attention === 'gqa') {
+    const { num_attention_heads, num_kv_heads } = m.architecture;
+    if (num_attention_heads % num_kv_heads !== 0) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['architecture', 'num_attention_heads'],
+        message: `GQA requires num_attention_heads (${num_attention_heads}) % num_kv_heads (${num_kv_heads}) === 0`,
+      });
+    }
+  }
+
+  // custom_attention_kind requires at least one override_bytes value
+  if (m.kv_cache.custom_attention_kind) {
+    const o = m.kv_cache.override_bytes_per_token_per_layer;
+    if (o.fp16 == null && o.fp8 == null && o.int4 == null) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['kv_cache', 'override_bytes_per_token_per_layer'],
+        message: 'custom_attention_kind requires at least one override_bytes_per_token_per_layer value',
+      });
+    }
+  }
 });
 
 export type Model = z.infer<typeof ModelSchema>;
