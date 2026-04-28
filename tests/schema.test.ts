@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
 import { parse as parseYaml } from 'yaml';
+import type { ZodIssue } from 'zod';
 import { ModelSchema } from '../src/lib/schema';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -29,7 +30,7 @@ describe('ModelSchema cross-field constraints', () => {
     const result = ModelSchema.safeParse(data);
     expect(result.success).toBe(false);
     if (!result.success) {
-      const messages = result.error.issues.map((i) => i.message).join(' | ');
+      const messages = result.error.issues.map((i: ZodIssue) => i.message).join(' | ');
       expect(messages).toMatch(/mla.*required/i);
     }
   });
@@ -39,7 +40,7 @@ describe('ModelSchema cross-field constraints', () => {
     const result = ModelSchema.safeParse(data);
     expect(result.success).toBe(false);
     if (!result.success) {
-      const messages = result.error.issues.map((i) => i.message).join(' | ');
+      const messages = result.error.issues.map((i: ZodIssue) => i.message).join(' | ');
       expect(messages).toMatch(/experts_per_token/i);
     }
   });
