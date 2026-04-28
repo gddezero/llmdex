@@ -94,24 +94,24 @@ describe('translateCapacity', () => {
 
   it('returns 3 scenarios in order', () => {
     const scenarios = translateCapacity(fakeBudget, 144 * 1024);
-    expect(scenarios.map((s) => s.label)).toEqual(['single_long', 'medium', 'short_many']);
+    expect(scenarios.map((s: CapacityScenario) => s.label)).toEqual(['single_long', 'medium', 'short_many']);
   });
 
   it('single_long sessions=1, context = floor(total / per_token)', () => {
     const perTok = 144 * 1024;
     const scenarios = translateCapacity(fakeBudget, perTok);
-    const single = scenarios.find((s) => s.label === 'single_long')!;
+    const single = scenarios.find((s: CapacityScenario) => s.label === 'single_long')!;
     expect(single.sessions).toBe(1);
     expect(single.context_per_session).toBe(Math.floor((568 * 1024 ** 3) / perTok));
   });
 
   it('medium uses 32 sessions', () => {
-    const m = translateCapacity(fakeBudget, 144 * 1024).find((s) => s.label === 'medium')!;
+    const m = translateCapacity(fakeBudget, 144 * 1024).find((s: CapacityScenario) => s.label === 'medium')!;
     expect(m.sessions).toBe(32);
   });
 
   it('short_many uses 1024 sessions', () => {
-    const m = translateCapacity(fakeBudget, 144 * 1024).find((s) => s.label === 'short_many')!;
+    const m = translateCapacity(fakeBudget, 144 * 1024).find((s: CapacityScenario) => s.label === 'short_many')!;
     expect(m.sessions).toBe(1024);
   });
 
