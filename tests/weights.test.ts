@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { totalWeightBytes } from '../src/lib/weights';
+import { totalWeightBytes, perCardWeightBytes, type ParallelismPlan } from '../src/lib/weights';
 import type { Model } from '../src/lib/schema';
 
 function makeModel(total: number, active: number = total): Model {
@@ -66,5 +66,56 @@ describe('totalWeightBytes', () => {
       .toBe(2_000_000_000);
     expect(totalWeightBytes(makeModel(1_000_000_000), 'fp16', 0.5))
       .toBe(3_000_000_000);
+  });
+});
+
+describe('perCardWeightBytes · dense', () => {
+  it('TP=1 → full weight on one card', () => {
+    const m = makeModel(8_000_000_000);
+    const plan: ParallelismPlan = { num_cards: 1, TP: 1, EP: 1, DP: 1 };
+    expect(perCardWeightBytes(m, 'fp16', plan)).toBeCloseTo(17_600_000_000, -3);
+  });
+
+  it('TP=8 → 1/8 of total', () => {
+    const m = makeModel(8_000_000_000);
+    const plan: ParallelismPlan = { num_cards: 8, TP: 8, EP: 1, DP: 1 };
+    expect(perCardWeightBytes(m, 'fp16', plan)).toBeCloseTo(2_200_000_000, -3);
+  });
+
+  it('DP duplicates, does not shrink per-card', () => {
+    const m = makeModel(8_000_000_000);
+    const plan: ParallelismPlan = { num_cards: 2, TP: 1, EP: 1, DP: 2 };
+    expect(perCardWeightBytes(m, 'fp16', plan)).toBeCloseTo(17_600_000_000, -3);
+  });
+});
+
+describe('perCardWeightBytes · MoE', () => {
+  it('EP=1 TP=8: behaves like dense (everything on every TP shard)', () => {
+    const m = makeModel(671_000_000_000, 37_000_000_000);
+    const plan: ParallelismPlan = { num_cards: 8, TP: 8, EP: 1, DP: 1 };
+    // total fp8 = 671B × 1 × 1.10 = 738.1B; per card ≈ 92.3B
+    expect(perCardWeightBytes(m, 'fp8', plan)).toBeCloseTo(92_262_500_000, -8);
+  });
+
+  it('EP=8 TP=1: experts split 8 ways, non-experts replicated', () => {
+    const m = makeModel(671_000_000_000, 37_000_000_000);
+    const plan: ParallelismPlan = { num_cards: 8, TP: 1, EP: 8, DP: 1 };
+    const out = perCardWeightBytes(m, 'fp8', plan);
+    const dense = 671_000_000_000 * 1 * 1.10;
+    expect(out).toBeLessThan(dense);
+  });
+
+  it('EP=8 TP=8 (within-expert TP): experts split 64 ways', () => {
+    const m = makeModel(671_000_000_000, 37_000_000_000);
+    const epOnly: ParallelismPlan = { num_cards: 8, TP: 1, EP: 8, DP: 1 };
+    const epAndTp: ParallelismPlan = { num_cards: 64, TP: 8, EP: 8, DP: 1 };
+    expect(perCardWeightBytes(m, 'fp8', epAndTp))
+      .toBeLessThan(perCardWeightBytes(m, 'fp8', epOnly));
+  });
+
+  it('throws when EP>1 on a dense model', () => {
+    const m = makeModel(8_000_000_000);
+    const plan: ParallelismPlan = { num_cards: 8, TP: 1, EP: 8, DP: 1 };
+    expect(() => perCardWeightBytes(m, 'fp16', plan)).toThrow(/EP.*MoE/i);
   });
 });
