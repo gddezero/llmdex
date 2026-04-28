@@ -54,13 +54,13 @@ const ParamsSchema = z.object({
   embedding: z.number().int().positive(),
 });
 
-const QuantNullable = z.number().positive().nullable();
+const KvQuantOverride = z.number().positive().nullable();
 
 const KvCacheSchema = z.object({
   override_bytes_per_token_per_layer: z.object({
-    fp16: QuantNullable,
-    fp8: QuantNullable,
-    int4: QuantNullable,
+    fp16: KvQuantOverride,
+    fp8: KvQuantOverride,
+    int4: KvQuantOverride,
   }),
   custom_attention_kind: z.string().nullable(),
   source: z.string(),
