@@ -50,7 +50,7 @@ activation_overhead:
 
 deployment_recipes:
   - gpu: h200-141gb
-    sglang_url: https://docs.vllm.ai/example
+    sglang_url: https://docs.sglang.ai/example
     vllm_url: https://docs.vllm.ai/example
     notes_zh: 单卡可起
     notes_en: Fits on a single card
