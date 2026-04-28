@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest';
-import { computeBudget, DEFAULT_MEM_UTIL } from '../src/lib/gpu-budget';
+import { computeBudget, DEFAULT_MEM_UTIL, translateCapacity } from '../src/lib/gpu-budget';
 import type { GPU, Model } from '../src/lib/schema';
 import type { ParallelismPlan } from '../src/lib/weights';
+import type { BudgetBreakdown } from '../src/lib/gpu-budget';
 
 const h200: GPU = {
   slug: 'h200-141gb', display_name: 'H200', form_factor: 'sxm5', release_date: '2024-Q4',
@@ -76,5 +77,49 @@ describe('computeBudget', () => {
   it('memUtil override respected', () => {
     const b = computeBudget({ model: smallModel(), gpu: h200, plan, weightQuant: 'fp16', framework: 'vllm', memUtil: 0.95 });
     expect(b.per_card_after_util_bytes).toBeCloseTo(141 * GiB * 0.95, -3);
+  });
+});
+
+describe('translateCapacity', () => {
+  const fakeBudget: BudgetBreakdown = {
+    per_card_total_bytes: 0,
+    per_card_after_util_bytes: 0,
+    per_card_weight_bytes: 0,
+    per_card_runtime_overhead_bytes: 0,
+    per_card_activation_overhead_bytes: 0,
+    per_card_kv_budget_bytes: 0,
+    cluster_kv_total_bytes: 568 * (1024 ** 3),
+    fits: true,
+  };
+
+  it('returns 3 scenarios in order', () => {
+    const scenarios = translateCapacity(fakeBudget, 144 * 1024);
+    expect(scenarios.map((s) => s.label)).toEqual(['single_long', 'medium', 'short_many']);
+  });
+
+  it('single_long sessions=1, context = floor(total / per_token)', () => {
+    const perTok = 144 * 1024;
+    const scenarios = translateCapacity(fakeBudget, perTok);
+    const single = scenarios.find((s) => s.label === 'single_long')!;
+    expect(single.sessions).toBe(1);
+    expect(single.context_per_session).toBe(Math.floor((568 * 1024 ** 3) / perTok));
+  });
+
+  it('medium uses 32 sessions', () => {
+    const m = translateCapacity(fakeBudget, 144 * 1024).find((s) => s.label === 'medium')!;
+    expect(m.sessions).toBe(32);
+  });
+
+  it('short_many uses 1024 sessions', () => {
+    const m = translateCapacity(fakeBudget, 144 * 1024).find((s) => s.label === 'short_many')!;
+    expect(m.sessions).toBe(1024);
+  });
+
+  it('returns 0 context when cluster_kv_total=0 (fits=false)', () => {
+    const oom: BudgetBreakdown = { ...fakeBudget, cluster_kv_total_bytes: 0, fits: false };
+    const scenarios = translateCapacity(oom, 144 * 1024);
+    for (const s of scenarios) {
+      expect(s.context_per_session).toBe(0);
+    }
   });
 });

@@ -57,3 +57,28 @@ export function computeBudget(inputs: BudgetInputs): BudgetBreakdown {
     fits,
   };
 }
+
+export interface CapacityScenario {
+  label: 'single_long' | 'medium' | 'short_many';
+  sessions: number;
+  context_per_session: number;
+}
+
+const CAPACITY_SESSIONS: ReadonlyArray<{ label: CapacityScenario['label']; sessions: number }> = [
+  { label: 'single_long', sessions: 1 },
+  { label: 'medium', sessions: 32 },
+  { label: 'short_many', sessions: 1024 },
+];
+
+export function translateCapacity(
+  budget: BudgetBreakdown,
+  perTokenKvBytes: number,
+): CapacityScenario[] {
+  return CAPACITY_SESSIONS.map(({ label, sessions }) => ({
+    label,
+    sessions,
+    context_per_session: budget.cluster_kv_total_bytes > 0 && perTokenKvBytes > 0
+      ? Math.floor(budget.cluster_kv_total_bytes / (sessions * perTokenKvBytes))
+      : 0,
+  }));
+}
