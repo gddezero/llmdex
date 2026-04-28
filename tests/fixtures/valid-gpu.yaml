@@ -1,0 +1,33 @@
+slug: h200-141gb
+display_name: NVIDIA H200 141GB
+form_factor: sxm5
+release_date: 2024-Q4
+
+memory:
+  capacity_gb: 141
+  type: HBM3e
+  bandwidth_tb_s: 4.8
+
+compute:
+  fp16_tflops: 1979
+  fp8_tflops: 3958
+  fp4_tflops: null
+
+interconnect:
+  intra_node: nvlink-4
+  topology: nvl8
+  inter_node: infiniband-ndr
+
+power_w: 700
+typical_cluster_unit: 8
+
+runtime_overhead_gb:
+  vllm: 4.0
+  sglang: 3.5
+  trtllm: 5.0
+
+i18n:
+  zh:
+    tagline: H100 升级版，141GB HBM3e
+  en:
+    tagline: H100 successor with 141GB HBM3e

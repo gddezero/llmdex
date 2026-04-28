@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
 import { parse as parseYaml } from 'yaml';
 import type { ZodIssue } from 'zod';
-import { ModelSchema } from '../src/lib/schema';
+import { ModelSchema, GPUSchema } from '../src/lib/schema';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const fixture = (name: string) =>
@@ -53,5 +53,27 @@ describe('ModelSchema cross-field constraints', () => {
       const messages = result.error.issues.map((i: ZodIssue) => i.message).join(' | ');
       expect(messages).toMatch(/embedding.*<=.*total/);
     }
+  });
+});
+
+describe('GPUSchema', () => {
+  it('parses a valid GPU fixture', () => {
+    const data = fixture('valid-gpu.yaml');
+    const result = GPUSchema.safeParse(data);
+    expect(result.success).toBe(true);
+  });
+
+  it('rejects unknown form_factor', () => {
+    const data = fixture('valid-gpu.yaml') as { form_factor: string };
+    data.form_factor = 'unknown-factor';
+    const result = GPUSchema.safeParse(data);
+    expect(result.success).toBe(false);
+  });
+
+  it('rejects negative capacity_gb', () => {
+    const data = fixture('valid-gpu.yaml') as { memory: { capacity_gb: number } };
+    data.memory.capacity_gb = -1;
+    const result = GPUSchema.safeParse(data);
+    expect(result.success).toBe(false);
   });
 });

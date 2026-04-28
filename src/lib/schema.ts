@@ -191,3 +191,51 @@ export const ModelSchema = ModelSchemaBase.superRefine((m, ctx) => {
 });
 
 export type Model = z.infer<typeof ModelSchema>;
+
+export const FORM_FACTORS = ['sxm5', 'sxm6', 'pcie', 'superchip'] as const;
+export const RELEASE_DATE_FLEX = /^\d{4}(-\d{2}(-\d{2})?|-Q[1-4])?$/;
+
+const MemorySchema = z.object({
+  capacity_gb: z.number().positive(),
+  type: z.string().min(1),
+  bandwidth_tb_s: z.number().positive(),
+});
+
+const ComputeSchema = z.object({
+  fp16_tflops: z.number().positive().nullable(),
+  fp8_tflops: z.number().positive().nullable(),
+  fp4_tflops: z.number().positive().nullable(),
+});
+
+const InterconnectSchema = z.object({
+  intra_node: z.string().min(1),
+  topology: z.string().min(1),
+  inter_node: z.string().min(1),
+});
+
+const RuntimeOverheadSchema = z.object({
+  vllm: z.number().nonnegative(),
+  sglang: z.number().nonnegative(),
+  trtllm: z.number().nonnegative(),
+});
+
+const GPUI18n = z.object({
+  zh: z.object({ tagline: z.string() }),
+  en: z.object({ tagline: z.string() }),
+});
+
+export const GPUSchema = z.object({
+  slug: z.string().regex(/^[a-z0-9][a-z0-9\-]*$/),
+  display_name: z.string().min(1),
+  form_factor: z.enum(FORM_FACTORS),
+  release_date: z.string().regex(RELEASE_DATE_FLEX, 'must be YYYY[-MM[-DD]] or YYYY-Q[1-4]'),
+  memory: MemorySchema,
+  compute: ComputeSchema,
+  interconnect: InterconnectSchema,
+  power_w: z.number().int().positive(),
+  typical_cluster_unit: z.number().int().positive(),
+  runtime_overhead_gb: RuntimeOverheadSchema,
+  i18n: GPUI18n,
+});
+
+export type GPU = z.infer<typeof GPUSchema>;
