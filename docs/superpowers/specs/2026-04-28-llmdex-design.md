@@ -21,7 +21,7 @@ LLMdex = LLM Index。**面向部署的**主流开源大模型 × NVIDIA 数据�
 - **客户端 KV / 显存计算器**：拖动 context length / batch / 量化位宽实时算
 - **Per-card 显存预算计算器**：扣权重（受 TP/EP/DP 影响）、mem_util、运行时 overhead
 - **Agent 多轮模拟器**：模拟 N 轮对话下的 KV 增长，含 prefix cache / 并发 / KV 量化
-- **GPU × 模型部署配方索引**：覆盖 H100、H200、B200、GB200、GB300，MVP 配方 = 指向 sglang / vLLM 官方页面的引用链接 + 1 句话注释
+- **GPU × 模型部署配方索引**：覆盖 H100 80GB、H200 141GB、B200 180GB、GB200 192GB、GB300 279GB，MVP 配方 = 指向 sglang / vLLM 官方页面的引用链接 + 1 句话注释
 - 收录模型的**计算所必需的硬规格字段**（参数、层数、attention 类型、MoE 配置等），但不重写架构叙述 / 不重做架构图（→ 外链 Raschka）
 
 ### 1.3 不做（YAGNI）
@@ -41,7 +41,17 @@ Qwen 3.5 / 3.6、DeepSeek V3.2 / V4、Kimi K2.5 / K2.6、GLM 5 / 5.1、MiniMax M
 
 ### 1.5 GPU 集
 
-H100 80GB MEGA 8卡、H200 141GB 8卡、B200 180GB 8卡、GB200 192GB 4卡、GB300 279GB 4卡。共 5 个型号。
+5 个型号，每个有"默认部署单元"（计算器初始卡数）：
+
+| Slug | 全名 | 单卡显存 | 默认部署单元 | 形态 |
+|---|---|---:|---:|---|
+| `h100-80gb` | NVIDIA H100 80GB MEGA | 80 GB | **8 卡** | SXM5，单节点 |
+| `h200-141gb` | NVIDIA H200 141GB | 141 GB | **8 卡** | SXM5，单节点 |
+| `b200-180gb` | NVIDIA B200 180GB | 180 GB | **8 卡** | SXM6，单节点 |
+| `gb200-192gb` | NVIDIA GB200 192GB | 192 GB | **4 卡** | Grace+Blackwell superchip |
+| `gb300-279gb` | NVIDIA GB300 279GB | 279 GB | **4 卡** | Grace+Blackwell Ultra superchip |
+
+"默认部署单元"是计算器和首页"最低部署"列的默认假设；用户可在 UI 上调整为 1/2/4/8/16/32/64 等。
 
 ### 1.6 成功标准
 
@@ -155,11 +165,22 @@ activation_overhead:
   override_gb_per_card: null             # null = 走默认估算
 
 deployment_recipes:
-  - gpu: h200
+  - gpu: h200-141gb
     sglang_url: https://docs.sglang.ai/.../deepseek-v3.html
     vllm_url:   https://docs.vllm.ai/.../deepseek-v3.html
-    notes_zh: 推荐 8×H200 SXM，TP8+EP8
-    notes_en: Recommended 8×H200 SXM, TP8+EP8
+    notes_zh: 推荐 8×H200 单节点，TP8+EP8
+    notes_en: Recommended 8×H200 single-node, TP8+EP8
+  - gpu: b200-180gb
+    sglang_url: https://...
+    vllm_url:   https://...
+    notes_zh: 4×B200 起步，单节点
+    notes_en: Starts at 4×B200 single-node
+  - gpu: gb200-192gb
+    sglang_url: https://...
+    vllm_url:   https://...
+    notes_zh: 4×GB200 superchip 即可
+    notes_en: 4×GB200 superchip enough
+  # h100-80gb / gb300-279gb 同上
 
 sources:
   - kind: huggingface_config
@@ -174,9 +195,9 @@ sources:
 ### 3.2 GPU Schema
 
 ```yaml
-slug: h200
-display_name: NVIDIA H200
-form_factor: sxm5                 # sxm5 | pcie | nvl-tray
+slug: h200-141gb
+display_name: NVIDIA H200 141GB
+form_factor: sxm5                  # sxm5 | sxm6 | pcie | superchip
 release_date: 2024-Q4
 
 memory:
@@ -195,7 +216,7 @@ interconnect:
   inter_node: infiniband-ndr
 
 power_w: 700
-typical_cluster_unit: 8
+typical_cluster_unit: 8             # 默认部署单元（卡数）
 
 runtime_overhead_gb:
   vllm:    4.0
@@ -204,12 +225,22 @@ runtime_overhead_gb:
 
 i18n:
   zh:
-    tagline: H100 的内存升级版，141GB HBM3e
+    tagline: H100 升级版，141GB HBM3e，4.8 TB/s 带宽
   en:
-    tagline: H100 with HBM3e memory upgrade, 141GB
+    tagline: H100 successor with 141GB HBM3e and 4.8 TB/s bandwidth
 ```
 
-GB200 NVL72 / GB300 NVL72 因为是机柜级 unified memory 形态，schema 用 `form_factor: nvl-tray` 标识，`memory.capacity_gb` 是单 chip 容量，外加 `cluster.unified_memory_gb` 字段表机柜级总量。
+**5 个 GPU YAML 文件 + `typical_cluster_unit`**（与 §1.5 表对应）：
+
+| Slug | `memory.capacity_gb` | `typical_cluster_unit` | `form_factor` |
+|---|---:|---:|---|
+| `h100-80gb` | 80 | 8 | sxm5 |
+| `h200-141gb` | 141 | 8 | sxm5 |
+| `b200-180gb` | 180 | 8 | sxm6 |
+| `gb200-192gb` | 192 | 4 | superchip |
+| `gb300-279gb` | 279 | 4 | superchip |
+
+GB200 / GB300 superchip 形态：`form_factor: superchip`，`memory.capacity_gb` 是单 Blackwell die 暴露给单进程的显存容量，`interconnect.intra_node` 用 `nvlink-c2c`（Grace↔Blackwell）+ `nvlink-5`（Blackwell↔Blackwell）。MVP 不建模整柜 NVL72 unified memory（72 chip 级互联超出本站 per-card 预算视角），如果未来要做留为 V2 schema 扩展。
 
 ### 3.3 KV Cache 公式（按 attention 类型分派）
 
@@ -295,7 +326,7 @@ per_card_kv_budget
 预算面板（结果区，紧凑布局）：
 
 ```
-GPU      [H200 ▾]   卡数   [8 ▾]
+GPU      [H200 141GB ▾]   卡数   [8 ▾]
 TP [4]  EP [2]  DP [1]   ✓ 约束满足
 权重量化 [FP8 ▾]   KV 量化 [FP8 ▾]
 mem_util [████████░░ 0.85]   show defaults
@@ -322,7 +353,7 @@ Per-card 显存预算
 
 按下 chip = 一次性设置上述参数到所有控件，用户可继续微调。
 
-**状态序列化**：所有控件状态写入 URL `?gpu=h200&tp=4&ep=2&dp=1&ctx=128000&wq=fp8&kvq=fp8&util=0.85`，可分享、可书签。
+**状态序列化**：所有控件状态写入 URL `?gpu=h200-141gb&tp=4&ep=2&dp=1&ctx=128000&wq=fp8&kvq=fp8&util=0.85`，可分享、可书签。
 
 ### 4.2 Agent 多轮模拟器（独立 tab）
 
@@ -557,7 +588,7 @@ jobs:
   - repo 初始化、Astro 骨架
   - zod schemas + `validate.ts`
   - 1 个 dense 模型（Gemma 4）+ 1 个 MoE+MLA 模型（DeepSeek V3.2）YAML
-  - 1 个 GPU（H200）YAML
+  - 1 个 GPU（h200-141gb）YAML
   - CI 跑通 schema 校验
 
 - **M2 · 核心 lib + 测试（1 周内）**
@@ -602,5 +633,5 @@ jobs:
 - 自定义域名（如 llmdex.org / llmdex.dev / 其它）
 - 是否要 RSS / atom feed（追新模型用）
 - maintainer dashboard 形态（README badge 还是 about 页 widget）
-- GB200 / GB300 NVL 机柜的 schema 细节（unified memory 表征方式）—— 在 M5 落实
+- 是否要在未来扩展 NVL72 / NVL36 整柜 unified memory 视角（当前 MVP 按 per-chip 预算建模，4 卡 GB200/GB300 = 4 个独立 per-chip 预算累加）
 - 是否邀请 Raschka 在他的 gallery 加上反向链接（双向友链）
