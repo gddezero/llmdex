@@ -6,7 +6,9 @@
 
 ## 1. 项目目标与边界
 
-LLMdex = LLM Index。一个以主流开源大模型为对象、以 NVIDIA 数据中心 GPU 为部署载体的中英双语百科站，提供模型架构 spec、KV cache 计算器、agent 多轮场景模拟器、GPU × 模型部署配方索引。
+LLMdex = LLM Index。**面向部署的**主流开源大模型 × NVIDIA 数据中心 GPU 配方手册（中英双语）。提供 KV cache 计算器、per-card 显存预算计算器、agent 多轮场景模拟器、GPU × 模型部署配方索引。
+
+**定位与友站划界**：架构教育层面的内容（diagrams、设计史、from-scratch 实现）由 Sebastian Raschka 的 [LLM Architecture Gallery](https://sebastianraschka.com/llm-architecture-gallery/) 已经做得很好，本站不重做；每个模型卡 / 详情页头部直接外链到 Raschka 对应页面。LLMdex 专注 **部署侧** —— 显存预算、并行策略约束、官方配方索引、Agent 场景模拟，这些是 Raschka 不覆盖的。
 
 ### 1.1 受众（公开站，三层信息密度）
 
@@ -16,10 +18,11 @@ LLMdex = LLM Index。一个以主流开源大模型为对象、以 NVIDIA 数据
 
 ### 1.2 在做什么
 
-- 收录主流开源 LLM 的架构 spec（参数量、层数、attention 类型、MoE 配置等）
-- 客户端 KV / 显存计算器：拖动 context length / batch / 量化位宽实时算
-- Agent 多轮模拟器：模拟 N 轮对话下的 KV 增长，含 prefix cache / 并发 / KV 量化
-- GPU × 模型部署配方索引：覆盖 H100、H200、B200、GB200 NVL72、GB300 NVL72，MVP 阶段配方为指向 sglang / vLLM 官方页面的引用链接 + 1 句话注释
+- **客户端 KV / 显存计算器**：拖动 context length / batch / 量化位宽实时算
+- **Per-card 显存预算计算器**：扣权重（受 TP/EP/DP 影响）、mem_util、运行时 overhead
+- **Agent 多轮模拟器**：模拟 N 轮对话下的 KV 增长，含 prefix cache / 并发 / KV 量化
+- **GPU × 模型部署配方索引**：覆盖 H100、H200、B200、GB200、GB300，MVP 配方 = 指向 sglang / vLLM 官方页面的引用链接 + 1 句话注释
+- 收录模型的**计算所必需的硬规格字段**（参数、层数、attention 类型、MoE 配置等），但不重写架构叙述 / 不重做架构图（→ 外链 Raschka）
 
 ### 1.3 不做（YAGNI）
 
@@ -29,6 +32,8 @@ LLMdex = LLM Index。一个以主流开源大模型为对象、以 NVIDIA 数据
 - 不做账号 / 收藏 / 评论 / 后端 API
 - 不做实时 benchmark
 - MVP 不在站内重写配方命令行 / 配置 JSON，只做引用
+- **不重做架构教育**：每个模型详情页头部一个醒目的 "📖 Architecture deep-dive on llm-architecture-gallery →" 外链。模型 schema 不含 `description_md` 这类长叙述字段（i18n 仅保留 1 行 tagline）
+- **不做架构 diff 工具**（Raschka 已有）；对比页只对比部署侧数字（KV / 权重 / 推荐部署）
 
 ### 1.4 MVP 模型集
 
@@ -36,7 +41,7 @@ Qwen 3.5 / 3.6、DeepSeek V3.2 / V4、Kimi K2.5 / K2.6、GLM 5 / 5.1、MiniMax M
 
 ### 1.5 GPU 集
 
-H100 80GB SXM5、H200 141GB SXM5、B200 192GB、GB200 NVL72、GB300 NVL72。共 5 张。
+H100 80GB MEGA 8卡、H200 141GB 8卡、B200 180GB 8卡、GB200 192GB 4卡、GB300 279GB 4卡。共 5 个型号。
 
 ### 1.6 成功标准
 
@@ -95,12 +100,14 @@ homepage: https://deepseek.com/...
 i18n:
   zh:
     tagline: 671B 参数 MoE，激活 37B，MLA 注意力
-    description_md: |
-      DeepSeek V3.2 在 V3 基础上 ...
   en:
     tagline: 671B MoE with 37B active, using MLA attention
-    description_md: |
-      DeepSeek V3.2 builds on V3 ...
+
+# 架构深度阅读外链（Raschka gallery 对应锚点）
+external_links:
+  raschka_gallery: https://sebastianraschka.com/llm-architecture-gallery/#deepseek-v3
+  hf_blog: ""
+  paper: https://arxiv.org/abs/...
 
 architecture:
   type: moe                       # dense | moe
@@ -341,7 +348,7 @@ UI 含 KV 增长曲线（Recharts）+ "若 prefix cache 关闭 / 若并发降到
 
 ### 4.3 模型对比页（/compare?models=a,b,c）
 
-URL 驱动、最多 4 个模型、横向并列。差异列高亮（同一行各列差异 > 阈值时背景色着色）。
+URL 驱动、最多 4 个模型、横向并列。**只对比部署侧硬数字**（KV per token / @128K KV / 权重 GB / 最低部署卡数 / 配方链接），不做架构维度对比 —— 那个用 [Raschka gallery 的 architecture diff tool](https://sebastianraschka.com/llm-architecture-gallery/) 即可。差异列高亮（同一行各列差异 > 阈值时背景色着色）。
 
 ### 4.4 全局过滤栏
 
@@ -580,9 +587,20 @@ jobs:
 
 ---
 
-## 8. 开放问题（实现阶段再定）
+## 8. 与友站的关系
+
+**Raschka's [LLM Architecture Gallery](https://sebastianraschka.com/llm-architecture-gallery/)**：架构教育的事实标准，覆盖 68+ 模型架构图 / config / from-scratch 实现。LLMdex 不重做架构内容：
+
+- 每个模型详情页头部固定一个 callout 外链到 Raschka 对应模型锚点（"📖 想看架构图、设计史、from-scratch 实现 → Raschka's gallery"）
+- about 页正面致谢 Raschka，明确分工："Raschka for architecture, LLMdex for deployment"
+- 数据 schema 中 `external_links.raschka_gallery` 字段，CI 校验链接有效
+
+这个分工让 LLMdex MVP 可以不写任何"模型介绍"长文，集中精力做 Raschka 没做的部署侧工具。
+
+## 9. 开放问题（实现阶段再定）
 
 - 自定义域名（如 llmdex.org / llmdex.dev / 其它）
 - 是否要 RSS / atom feed（追新模型用）
 - maintainer dashboard 形态（README badge 还是 about 页 widget）
 - GB200 / GB300 NVL 机柜的 schema 细节（unified memory 表征方式）—— 在 M5 落实
+- 是否邀请 Raschka 在他的 gallery 加上反向链接（双向友链）
