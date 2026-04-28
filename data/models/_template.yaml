@@ -1,0 +1,81 @@
+# ─── LLMdex 模型模板 ──────────────────────────────────────────
+# 复制本文件为 data/models/<your-slug>.yaml，删除本注释块后填写。
+# 校验：pnpm validate
+# 详见 docs/contributing.md。
+# ──────────────────────────────────────────────────────────────
+
+slug: example-model-v1            # 唯一，小写 kebab/dot
+family: example                    # 模型家族（qwen / deepseek / kimi / glm / minimax / gemma）
+display_name: Example Model V1
+release_date: 2026-01-01           # YYYY-MM-DD
+license: example-license
+hf_repo: org/repo                  # HF 仓 owner/name
+homepage: https://example.com/
+
+i18n:
+  zh:
+    tagline: 一句话中文描述（不超过 50 字）
+  en:
+    tagline: One-line English tagline (under 80 chars)
+
+# 架构教育外链 → Raschka gallery 等。CI 校验链接有效。
+external_links:
+  raschka_gallery: https://sebastianraschka.com/llm-architecture-gallery/#example
+  hf_blog: ""
+  paper: ""
+
+architecture:
+  type: dense                     # dense | moe
+  attention: gqa                  # mha | gqa | mqa | mla | hybrid
+  num_layers: 32
+  hidden_size: 4096
+  intermediate_size: 14336
+  num_attention_heads: 32
+  num_kv_heads: 8                 # GQA 时 < num_attention_heads；MHA 时 = num_attention_heads
+  head_dim: 128
+  vocab_size: 128256
+  max_position_embeddings: 131072
+  tie_word_embeddings: false
+  # mla:                          # 仅 attention=mla 时填
+  #   kv_lora_rank: 512
+  #   qk_rope_head_dim: 64
+  #   qk_nope_head_dim: 128
+  #   v_head_dim: 128
+  # moe:                          # 仅 type=moe 时填
+  #   num_experts: 8
+  #   num_experts_per_token: 2
+  #   num_shared_experts: 0
+  #   expert_intermediate_size: 14336
+  #   first_k_dense_replace: 0
+
+params:
+  total: 8000000000               # 全部参数（含未激活专家）
+  active: 8000000000              # 每 token 激活的参数（dense 时 = total）
+  embedding: 525336576             # token embedding 参数（vocab × hidden）
+
+kv_cache:
+  override_bytes_per_token_per_layer:    # 非 null 则绕过公式
+    fp16: null
+    fp8: null
+    int4: null
+  custom_attention_kind: null            # 公式表外的 attention 名（要求至少一个 override 非 null）
+  source: ""                              # override 时填来源链接
+  notes_zh: ""
+  notes_en: ""
+
+activation_overhead:
+  override_gb_per_card: null              # null = 走默认估算
+
+deployment_recipes:
+  # 每个 GPU 配一条；MVP 配方 = 外链官方文档 + 一句话注释
+  - gpu: h200-141gb
+    sglang_url: https://docs.sglang.ai/
+    vllm_url:   https://docs.vllm.ai/
+    notes_zh: 单卡可起；TP1
+    notes_en: Fits on a single card; TP=1
+
+sources:
+  # 至少 1 条；推荐 huggingface_config + paper/blog 各 1
+  - kind: huggingface_config
+    url: https://huggingface.co/org/repo/blob/main/config.json
+    fetched_at: 2026-04-28

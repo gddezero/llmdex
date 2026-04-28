@@ -1,0 +1,61 @@
+slug: gemma-4-27b
+family: gemma
+display_name: Gemma 4 27B
+release_date: 2026-03-12
+license: gemma-license
+hf_repo: google/gemma-4-27b
+homepage: https://blog.google/technology/ai/gemma-4/
+
+i18n:
+  zh:
+    tagline: Google Gemma 4，27B dense + GQA + 滑动窗口
+  en:
+    tagline: Google Gemma 4, 27B dense with GQA + sliding window attention
+
+external_links:
+  raschka_gallery: https://sebastianraschka.com/llm-architecture-gallery/#gemma-4
+  hf_blog: ""
+  paper: ""
+
+architecture:
+  type: dense
+  attention: gqa
+  num_layers: 62
+  hidden_size: 4608
+  intermediate_size: 36864
+  num_attention_heads: 32
+  num_kv_heads: 16
+  head_dim: 128
+  vocab_size: 256000
+  max_position_embeddings: 131072
+  tie_word_embeddings: true
+
+params:
+  total: 27000000000
+  active: 27000000000
+  embedding: 1179648000
+
+kv_cache:
+  override_bytes_per_token_per_layer:
+    fp16: null
+    fp8: null
+    int4: null
+  custom_attention_kind: null
+  source: ""
+  notes_zh: ""
+  notes_en: ""
+
+activation_overhead:
+  override_gb_per_card: null
+
+deployment_recipes:
+  - gpu: h200-141gb
+    sglang_url: https://docs.sglang.ai/
+    vllm_url:   https://docs.vllm.ai/
+    notes_zh: 单卡 H200 可起，27B FP16 + 充足 KV 余量
+    notes_en: Single H200 fits 27B FP16 with ample KV headroom
+
+sources:
+  - kind: huggingface_config
+    url: https://huggingface.co/google/gemma-4-27b/blob/main/config.json
+    fetched_at: 2026-04-28
