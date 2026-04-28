@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { computeBudget, DEFAULT_MEM_UTIL, translateCapacity } from '../src/lib/gpu-budget';
 import type { GPU, Model } from '../src/lib/schema';
 import type { ParallelismPlan } from '../src/lib/weights';
-import type { BudgetBreakdown } from '../src/lib/gpu-budget';
+import type { BudgetBreakdown, CapacityScenario } from '../src/lib/gpu-budget';
 
 const h200: GPU = {
   slug: 'h200-141gb', display_name: 'H200', form_factor: 'sxm5', release_date: '2024-Q4',
