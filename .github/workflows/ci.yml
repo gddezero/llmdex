@@ -35,3 +35,6 @@ jobs:
 
       - name: Validate data
         run: pnpm validate
+
+      - name: Derived
+        run: pnpm derived
