@@ -6,6 +6,7 @@ import RecipeTable from '../../../components/RecipeTable.astro';
 import RaschkaCallout from '../../../components/RaschkaCallout.astro';
 import DeploymentExplorer from '../../../islands/DeploymentExplorer/index.tsx';
 import FeedbackButton from '../../../islands/FeedbackButton.tsx';
+import GiscusIsland from '../../../islands/Giscus.tsx';
 import { loadAllModels, loadAllGpus } from '../../../lib/site-data';
 import { LOCALES, type Locale, t, type StringKey } from '../../../lib/i18n';
 import { getFeedbackI18n } from '../../../lib/feedback-i18n';
@@ -80,4 +81,18 @@ const defaultGpu = gpus[0]!;
       i18n={getFeedbackI18n(lang)}
     />
   </div>
+
+  <GiscusIsland
+    client:visible
+    repo="llmdex/llmdex"
+    repoId={import.meta.env.PUBLIC_GISCUS_REPO_ID || ''}
+    category="General"
+    categoryId={import.meta.env.PUBLIC_GISCUS_CATEGORY_ID || ''}
+    mapping="pathname"
+    lang={lang === 'zh' ? 'zh-CN' : 'en'}
+    i18n={{
+      heading: t(lang, 'comments_heading'),
+      login_hint: t(lang, 'comments_login_hint'),
+    }}
+  />
 </SiteShell>

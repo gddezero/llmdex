@@ -130,5 +130,7 @@
   "feedback_kind_dead_link": "链接 404",
   "feedback_notes_label": "备注（可选）",
   "feedback_submit": "去 GitHub 提交",
-  "feedback_cancel": "取消"
+  "feedback_cancel": "取消",
+  "comments_heading": "评论 / 部署经验交流",
+  "comments_login_hint": "需要 GitHub 账号，由 Giscus 提供"
 }

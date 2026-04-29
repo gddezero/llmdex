@@ -130,5 +130,7 @@
   "feedback_kind_dead_link": "Link is 404",
   "feedback_notes_label": "Notes (optional)",
   "feedback_submit": "Open on GitHub",
-  "feedback_cancel": "Cancel"
+  "feedback_cancel": "Cancel",
+  "comments_heading": "Comments / Deployment notes",
+  "comments_login_hint": "Requires GitHub account, powered by Giscus"
 }
