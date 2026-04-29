@@ -1,0 +1,33 @@
+slug: h100-80gb
+display_name: NVIDIA H100 80GB MEGA
+form_factor: sxm5
+release_date: 2022-Q3
+
+memory:
+  capacity_gb: 80
+  type: HBM3
+  bandwidth_tb_s: 3.35
+
+compute:
+  fp16_tflops: 989
+  fp8_tflops: 1979
+  fp4_tflops: null
+
+interconnect:
+  intra_node: nvlink-4
+  topology: nvl8
+  inter_node: infiniband-ndr
+
+power_w: 700
+typical_cluster_unit: 8
+
+runtime_overhead_gb:
+  vllm: 4.0
+  sglang: 3.5
+  trtllm: 5.0
+
+i18n:
+  zh:
+    tagline: Hopper 旗舰，80GB HBM3，3.35 TB/s 带宽
+  en:
+    tagline: Hopper flagship, 80GB HBM3, 3.35 TB/s bandwidth

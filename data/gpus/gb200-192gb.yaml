@@ -1,0 +1,33 @@
+slug: gb200-192gb
+display_name: NVIDIA GB200 192GB
+form_factor: superchip
+release_date: 2024-Q4
+
+memory:
+  capacity_gb: 192
+  type: HBM3e
+  bandwidth_tb_s: 8.0
+
+compute:
+  fp16_tflops: 2500
+  fp8_tflops: 5000
+  fp4_tflops: 10000
+
+interconnect:
+  intra_node: nvlink-5
+  topology: superchip
+  inter_node: nvlink-c2c
+
+power_w: 1200
+typical_cluster_unit: 4
+
+runtime_overhead_gb:
+  vllm: 5.0
+  sglang: 4.5
+  trtllm: 6.0
+
+i18n:
+  zh:
+    tagline: Grace+Blackwell superchip，每芯片 192GB HBM3e，C2C 互联
+  en:
+    tagline: Grace+Blackwell superchip, 192GB HBM3e per die, C2C interconnect

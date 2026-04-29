@@ -1,0 +1,33 @@
+slug: gb300-279gb
+display_name: NVIDIA GB300 279GB
+form_factor: superchip
+release_date: 2025-Q3
+
+memory:
+  capacity_gb: 279
+  type: HBM3e
+  bandwidth_tb_s: 8.5
+
+compute:
+  fp16_tflops: 3000
+  fp8_tflops: 6000
+  fp4_tflops: 15000
+
+interconnect:
+  intra_node: nvlink-5
+  topology: superchip
+  inter_node: nvlink-c2c
+
+power_w: 1400
+typical_cluster_unit: 4
+
+runtime_overhead_gb:
+  vllm: 5.5
+  sglang: 5.0
+  trtllm: 6.5
+
+i18n:
+  zh:
+    tagline: Blackwell Ultra superchip，每芯片 279GB HBM3e，FP4 算力翻倍
+  en:
+    tagline: Blackwell Ultra superchip, 279GB HBM3e per die, doubled FP4

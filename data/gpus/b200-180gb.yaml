@@ -1,0 +1,33 @@
+slug: b200-180gb
+display_name: NVIDIA B200 180GB
+form_factor: sxm6
+release_date: 2024-Q4
+
+memory:
+  capacity_gb: 180
+  type: HBM3e
+  bandwidth_tb_s: 8.0
+
+compute:
+  fp16_tflops: 2250
+  fp8_tflops: 4500
+  fp4_tflops: 9000
+
+interconnect:
+  intra_node: nvlink-5
+  topology: nvl8
+  inter_node: infiniband-xdr
+
+power_w: 1000
+typical_cluster_unit: 8
+
+runtime_overhead_gb:
+  vllm: 4.5
+  sglang: 4.0
+  trtllm: 5.5
+
+i18n:
+  zh:
+    tagline: Blackwell 主力，180GB HBM3e，8 TB/s 带宽，原生 FP4
+  en:
+    tagline: Blackwell mainstream, 180GB HBM3e, 8 TB/s bandwidth, native FP4
