@@ -23,24 +23,29 @@ const QUANT_VALUES = ['fp16', 'fp8', 'int4'] as const;
 const FRAMEWORK_VALUES = ['vllm', 'sglang', 'trtllm'] as const;
 const TAB_VALUES = ['kv', 'agent'] as const;
 
-export function encodeExplorerState(s: ExplorerState): URLSearchParams {
+export function encodeExplorerState(s: ExplorerState, defaults: ExplorerState): URLSearchParams {
   const p = new URLSearchParams();
-  p.set(KEYS.gpu_slug, s.gpu_slug);
-  p.set(KEYS.num_cards, String(s.num_cards));
-  p.set(KEYS.TP, String(s.TP));
-  p.set(KEYS.EP, String(s.EP));
-  p.set(KEYS.DP, String(s.DP));
-  p.set(KEYS.weight_quant, s.weight_quant);
-  p.set(KEYS.kv_quant, s.kv_quant);
-  p.set(KEYS.mem_util, String(s.mem_util));
-  p.set(KEYS.framework, s.framework);
-  p.set(KEYS.ctx, String(s.ctx));
-  p.set(KEYS.rounds, String(s.rounds));
-  p.set(KEYS.in_per, String(s.in_per));
-  p.set(KEYS.out_per, String(s.out_per));
-  p.set(KEYS.prefix_hit, String(s.prefix_hit));
-  p.set(KEYS.concurrent, String(s.concurrent));
-  p.set(KEYS.active_tab, s.active_tab);
+  const set = <K extends keyof ExplorerState>(key: K, urlKey: string): void => {
+    if (s[key] !== defaults[key]) {
+      p.set(urlKey, String(s[key]));
+    }
+  };
+  set('gpu_slug', KEYS.gpu_slug);
+  set('num_cards', KEYS.num_cards);
+  set('TP', KEYS.TP);
+  set('EP', KEYS.EP);
+  set('DP', KEYS.DP);
+  set('weight_quant', KEYS.weight_quant);
+  set('kv_quant', KEYS.kv_quant);
+  set('mem_util', KEYS.mem_util);
+  set('framework', KEYS.framework);
+  set('ctx', KEYS.ctx);
+  set('rounds', KEYS.rounds);
+  set('in_per', KEYS.in_per);
+  set('out_per', KEYS.out_per);
+  set('prefix_hit', KEYS.prefix_hit);
+  set('concurrent', KEYS.concurrent);
+  set('active_tab', KEYS.active_tab);
   return p;
 }
 

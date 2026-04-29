@@ -15,7 +15,7 @@ const defaults: ExplorerState = {
 describe('encodeExplorerState', () => {
   it('emits short keys for non-default values', () => {
     const s = { ...defaults, TP: 4, EP: 2, kv_quant: 'fp8' as const };
-    const params = encodeExplorerState(s);
+    const params = encodeExplorerState(s, defaults);
     expect(params.get('tp')).toBe('4');
     expect(params.get('ep')).toBe('2');
     expect(params.get('kvq')).toBe('fp8');
@@ -31,9 +31,26 @@ describe('encodeExplorerState', () => {
       prefix_hit: 0.8, concurrent: 4,
       active_tab: 'agent',
     };
-    const params = encodeExplorerState(s);
+    const params = encodeExplorerState(s, defaults);
     const back = decodeExplorerState(params, defaults);
     expect(back).toEqual(s);
+  });
+});
+
+describe('encodeExplorerState · omit defaults', () => {
+  it('emits empty params when state matches defaults', () => {
+    const params = encodeExplorerState(defaults, defaults);
+    expect(params.toString()).toBe('');
+  });
+
+  it('emits only changed fields', () => {
+    const s = { ...defaults, TP: 4, kv_quant: 'fp8' as const };
+    const params = encodeExplorerState(s, defaults);
+    expect(params.get('tp')).toBe('4');
+    expect(params.get('kvq')).toBe('fp8');
+    expect(params.get('gpu')).toBeNull();
+    expect(params.get('n')).toBeNull();
+    expect(params.get('util')).toBeNull();
   });
 });
 

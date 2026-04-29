@@ -49,7 +49,7 @@ export default function DeploymentExplorer(props: Props): React.ReactElement {
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const url = new URL(window.location.href);
-    const params = encodeExplorerState(state);
+    const params = encodeExplorerState(state, buildDefaults(props));
     history.replaceState(null, '', `${url.pathname}?${params.toString()}`);
   }, [state]);
 
