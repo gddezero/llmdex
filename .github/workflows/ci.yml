@@ -38,3 +38,6 @@ jobs:
 
       - name: Derived
         run: pnpm derived
+
+      - name: Build
+        run: pnpm build
