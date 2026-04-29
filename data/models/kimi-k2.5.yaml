@@ -1,0 +1,77 @@
+slug: kimi-k2.5
+family: kimi
+display_name: Kimi K2.5
+release_date: 2026-01-12
+license: kimi-license
+hf_repo: moonshotai/Kimi-K2.5
+homepage: https://kimi.moonshot.cn/
+
+i18n:
+  zh:
+    tagline: Kimi K2.5 1T MoE，激活 32B，MLA 注意力，384 专家
+  en:
+    tagline: Kimi K2.5 1T MoE with 32B active, MLA, 384 experts
+
+external_links:
+  raschka_gallery: https://sebastianraschka.com/llm-architecture-gallery/#kimi-k2.5
+  hf_blog: ""
+  paper: ""
+
+architecture:
+  type: moe
+  attention: mla
+  num_layers: 61
+  hidden_size: 7168
+  intermediate_size: 18432
+  num_attention_heads: 64
+  num_kv_heads: 64
+  head_dim: 128
+  vocab_size: 163840
+  max_position_embeddings: 131072
+  tie_word_embeddings: false
+  mla:
+    kv_lora_rank: 512
+    qk_rope_head_dim: 64
+    qk_nope_head_dim: 128
+    v_head_dim: 128
+  moe:
+    num_experts: 384
+    num_experts_per_token: 8
+    num_shared_experts: 1
+    expert_intermediate_size: 2048
+    first_k_dense_replace: 1
+
+params:
+  total: 1000000000000
+  active: 32000000000
+  embedding: 2348810240
+
+kv_cache:
+  override_bytes_per_token_per_layer:
+    fp16: null
+    fp8: null
+    int4: null
+  custom_attention_kind: null
+  source: ""
+  notes_zh: ""
+  notes_en: ""
+
+activation_overhead:
+  override_gb_per_card: null
+
+deployment_recipes:
+  - gpu: h200-141gb
+    sglang_url: https://docs.sglang.ai/
+    vllm_url: https://docs.vllm.ai/
+    notes_zh: 16×H200 双节点起步
+    notes_en: 16×H200 dual node minimum
+  - gpu: b200-180gb
+    sglang_url: https://docs.sglang.ai/
+    vllm_url: https://docs.vllm.ai/
+    notes_zh: 8×B200 单节点
+    notes_en: 8×B200 single node
+
+sources:
+  - kind: huggingface_config
+    url: https://huggingface.co/moonshotai/Kimi-K2.5/blob/main/config.json
+    fetched_at: 2026-04-29

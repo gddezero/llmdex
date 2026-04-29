@@ -1,0 +1,85 @@
+slug: deepseek-v4
+family: deepseek
+display_name: DeepSeek V4
+release_date: 2026-03-25
+license: deepseek-license
+hf_repo: deepseek-ai/DeepSeek-V4
+homepage: https://www.deepseek.com/
+
+i18n:
+  zh:
+    tagline: DeepSeek V4 1.6T MoE，激活 60B，MLA 注意力，384 专家
+  en:
+    tagline: DeepSeek V4 1.6T MoE with 60B active, MLA, 384 experts
+
+external_links:
+  raschka_gallery: https://sebastianraschka.com/llm-architecture-gallery/#deepseek-v4
+  hf_blog: ""
+  paper: ""
+
+architecture:
+  type: moe
+  attention: mla
+  num_layers: 80
+  hidden_size: 8192
+  intermediate_size: 24576
+  num_attention_heads: 128
+  num_kv_heads: 128
+  head_dim: 128
+  vocab_size: 129280
+  max_position_embeddings: 200000
+  tie_word_embeddings: false
+  mla:
+    kv_lora_rank: 768
+    qk_rope_head_dim: 64
+    qk_nope_head_dim: 128
+    v_head_dim: 128
+  moe:
+    num_experts: 384
+    num_experts_per_token: 12
+    num_shared_experts: 1
+    expert_intermediate_size: 2560
+    first_k_dense_replace: 4
+
+params:
+  total: 1600000000000
+  active: 60000000000
+  embedding: 2118615040
+
+kv_cache:
+  override_bytes_per_token_per_layer:
+    fp16: null
+    fp8: null
+    int4: null
+  custom_attention_kind: null
+  source: ""
+  notes_zh: ""
+  notes_en: ""
+
+activation_overhead:
+  override_gb_per_card: null
+
+deployment_recipes:
+  - gpu: h200-141gb
+    sglang_url: https://docs.sglang.ai/
+    vllm_url: https://docs.vllm.ai/
+    notes_zh: 16×H200 + TP8 + EP8（双节点）
+    notes_en: 16×H200 with TP8 + EP8 (dual node)
+  - gpu: b200-180gb
+    sglang_url: https://docs.sglang.ai/
+    vllm_url: https://docs.vllm.ai/
+    notes_zh: 8×B200 + TP8 + EP8 单节点
+    notes_en: 8×B200 with TP8 + EP8 single node
+  - gpu: gb200-192gb
+    sglang_url: https://docs.sglang.ai/
+    vllm_url: https://docs.vllm.ai/
+    notes_zh: 8×GB200 superchip 推荐
+    notes_en: 8×GB200 superchip recommended
+
+sources:
+  - kind: huggingface_config
+    url: https://huggingface.co/deepseek-ai/DeepSeek-V4/blob/main/config.json
+    fetched_at: 2026-04-29
+  - kind: paper
+    url: https://arxiv.org/abs/2603.00001
+    fetched_at: 2026-04-29
