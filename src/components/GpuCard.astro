@@ -1,6 +1,6 @@
 ---
 import type { GPU } from '../lib/schema';
-import { type Locale } from '../lib/i18n';
+import { t, type Locale } from '../lib/i18n';
 
 interface Props {
   gpu: GPU;
@@ -20,15 +20,15 @@ const href = `/${locale}/gpus/${gpu.slug}/`;
   <p class="text-sm muted mb-3 line-clamp-2">{tagline}</p>
   <div class="grid grid-cols-3 gap-2 text-xs">
     <div>
-      <div class="muted">Memory</div>
+      <div class="muted">{t(locale, 'gpu_memory')}</div>
       <div class="font-mono">{gpu.memory.capacity_gb} GB {gpu.memory.type}</div>
     </div>
     <div>
-      <div class="muted">Bandwidth</div>
+      <div class="muted">{t(locale, 'gpu_bandwidth')}</div>
       <div class="font-mono">{gpu.memory.bandwidth_tb_s} TB/s</div>
     </div>
     <div>
-      <div class="muted">FP8 TFLOPS</div>
+      <div class="muted">{t(locale, 'gpu_fp8_tflops')}</div>
       <div class="font-mono">{gpu.compute.fp8_tflops ?? '—'}</div>
     </div>
   </div>

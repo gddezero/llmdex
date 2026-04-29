@@ -62,5 +62,17 @@
   "switch_to_en": "English",
   "switch_to_zh": "中文",
   "back_home": "← 回首页",
-  "supported_models_heading": "能跑哪些模型"
+  "supported_models_heading": "能跑哪些模型",
+  "gpu_memory": "显存",
+  "gpu_bandwidth": "带宽",
+  "gpu_fp16_tflops": "FP16 TFLOPS",
+  "gpu_fp8_tflops": "FP8 TFLOPS",
+  "gpu_nvlink": "NVLink",
+  "gpu_topology": "拓扑",
+  "gpu_power": "功耗",
+  "gpu_default_unit": "默认部署单元",
+  "gpu_default_unit_value": "{n} 卡",
+  "kv_table_context_header": "上下文",
+  "recipes_none": "暂无配方。",
+  "supported_models_none": "该 GPU 暂无配方。"
 }

@@ -49,6 +49,6 @@ const gpuMap = new Map(loadAllGpus().map((g) => [g.slug, g]));
       </table>
     </div>
   ) : (
-    <p class="muted text-sm">No recipes yet.</p>
+    <p class="muted text-sm">{t(locale, 'recipes_none')}</p>
   )}
 </section>

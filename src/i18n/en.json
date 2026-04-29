@@ -62,5 +62,17 @@
   "switch_to_en": "English",
   "switch_to_zh": "中文",
   "back_home": "← Home",
-  "supported_models_heading": "Models that fit"
+  "supported_models_heading": "Models that fit",
+  "gpu_memory": "Memory",
+  "gpu_bandwidth": "Bandwidth",
+  "gpu_fp16_tflops": "FP16 TFLOPS",
+  "gpu_fp8_tflops": "FP8 TFLOPS",
+  "gpu_nvlink": "NVLink",
+  "gpu_topology": "Topology",
+  "gpu_power": "Power",
+  "gpu_default_unit": "Default unit",
+  "gpu_default_unit_value": "{n} cards",
+  "kv_table_context_header": "Context",
+  "recipes_none": "No recipes yet.",
+  "supported_models_none": "No recipes yet for this GPU."
 }
