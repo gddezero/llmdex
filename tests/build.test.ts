@@ -59,3 +59,27 @@ describe('Astro build output', () => {
     expect(html).toContain('data-moe="true"');
   });
 });
+
+describe('M4 hydration markers', () => {
+  it('model detail page has DeploymentExplorer island', () => {
+    const html = readFileSync(resolve(DIST, 'zh/models/deepseek-v3.2/index.html'), 'utf-8');
+    expect(html).toMatch(/astro-island/);
+  });
+
+  it('compare page has ComparePanel island', () => {
+    const html = readFileSync(resolve(DIST, 'zh/compare/index.html'), 'utf-8');
+    expect(html).toMatch(/astro-island/);
+  });
+
+  it('detail page contains KV calc tab i18n strings', () => {
+    const html = readFileSync(resolve(DIST, 'zh/models/deepseek-v3.2/index.html'), 'utf-8');
+    expect(html).toContain('KV 预算/卡');
+  });
+
+  it('detail page contains preset chip labels', () => {
+    const html = readFileSync(resolve(DIST, 'zh/models/deepseek-v3.2/index.html'), 'utf-8');
+    expect(html).toContain('Low Latency');
+    expect(html).toContain('Balanced');
+    expect(html).toContain('High Throughput');
+  });
+});
