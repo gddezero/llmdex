@@ -3,6 +3,7 @@ import { useState } from 'react';
 import type { Model, GPU } from '../../lib/schema';
 import type { ExplorerState } from '../../lib/calc-presets';
 import { SharedControls } from './SharedControls';
+import { KvCalcTab } from './KvCalcTab';
 
 interface Props {
   model: Model;
@@ -55,7 +56,10 @@ export default function DeploymentExplorer(props: Props): React.ReactElement {
       <SharedControls state={state} gpus={props.gpus} i18n={i18n} onChange={update} />
 
       <div className="mt-4">
-        {state.active_tab === 'kv' && <div data-tab="kv" className="muted text-xs">[KV calc body — Task 6]</div>}
+        {state.active_tab === 'kv' && (() => {
+          const gpu = props.gpus.find((g) => g.slug === state.gpu_slug);
+          return gpu ? <KvCalcTab model={props.model} gpu={gpu} state={state} i18n={i18n} /> : <div className="callout text-xs">unknown GPU</div>;
+        })()}
         {state.active_tab === 'agent' && <div data-tab="agent" className="muted text-xs">[Agent sim body — Task 9]</div>}
       </div>
     </section>
