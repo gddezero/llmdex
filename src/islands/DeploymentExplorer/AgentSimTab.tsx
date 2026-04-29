@@ -113,9 +113,30 @@ export function AgentSimTab({ model, gpu, state, i18n, onChange }: Props): React
         </div>
       </div>
 
-      <div data-callout="agent-compare" className="text-xs muted">
-        OOM compare callouts in Task 11.
-      </div>
+      {(() => {
+        const noPrefix = simulateAgent({
+          perTokenKvBytes: perTokenAllLayers,
+          rounds: state.rounds,
+          inputTokensPerRound: state.in_per,
+          outputTokensPerRound: state.out_per,
+          prefixCacheHitRate: 0,
+          concurrentSessions: state.concurrent,
+        });
+        const oneConcurrent = simulateAgent({
+          perTokenKvBytes: perTokenAllLayers,
+          rounds: state.rounds,
+          inputTokensPerRound: state.in_per,
+          outputTokensPerRound: state.out_per,
+          prefixCacheHitRate: state.prefix_hit,
+          concurrentSessions: 1,
+        });
+        return (
+          <ul className="text-xs muted space-y-1">
+            <li>{(i18n.agent_oom_compare_prefix_off ?? '{value}').replace('{value}', formatBytes(noPrefix.final_total_kv_bytes))}</li>
+            <li>{(i18n.agent_oom_compare_concurrent_one ?? '{value}').replace('{value}', formatBytes(oneConcurrent.final_total_kv_bytes))}</li>
+          </ul>
+        );
+      })()}
     </div>
   );
 }
