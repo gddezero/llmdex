@@ -1,0 +1,51 @@
+---
+import type { Model } from '../lib/schema';
+import { t, type Locale } from '../lib/i18n';
+
+interface Props {
+  model: Model;
+  locale: Locale;
+}
+
+const { model, locale } = Astro.props;
+const a = model.architecture;
+
+const rows: Array<[string, string]> = [
+  [t(locale, 'specs_attention'), a.attention.toUpperCase()],
+  [t(locale, 'specs_layers'), String(a.num_layers)],
+  [t(locale, 'specs_hidden'), String(a.hidden_size)],
+  [t(locale, 'specs_heads'), String(a.num_attention_heads)],
+  [t(locale, 'specs_kv_heads'), String(a.num_kv_heads)],
+  [t(locale, 'specs_head_dim'), String(a.head_dim)],
+  [t(locale, 'specs_vocab'), a.vocab_size.toLocaleString()],
+  [t(locale, 'specs_max_context'), a.max_position_embeddings.toLocaleString()],
+  [t(locale, 'specs_total_params'), model.params.total.toLocaleString()],
+  [t(locale, 'specs_active_params'), model.params.active.toLocaleString()],
+];
+
+if (a.moe) {
+  rows.push([t(locale, 'specs_moe_experts'), String(a.moe.num_experts)]);
+  rows.push([t(locale, 'specs_moe_topk'), String(a.moe.num_experts_per_token)]);
+  rows.push([t(locale, 'specs_moe_shared'), String(a.moe.num_shared_experts)]);
+}
+if (a.mla) {
+  rows.push([t(locale, 'specs_mla_lora_rank'), String(a.mla.kv_lora_rank)]);
+  rows.push([t(locale, 'specs_mla_rope_dim'), String(a.mla.qk_rope_head_dim)]);
+}
+---
+
+<section class="my-6">
+  <h2 class="text-xl font-semibold mb-3">{t(locale, 'specs_heading')}</h2>
+  <div class="card overflow-hidden">
+    <table class="w-full text-sm">
+      <tbody>
+        {rows.map(([k, v], i) => (
+          <tr class={i % 2 === 1 ? 'bg-black/5 dark:bg-white/5' : ''}>
+            <td class="p-2 muted">{k}</td>
+            <td class="p-2 font-mono text-right">{v}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+</section>

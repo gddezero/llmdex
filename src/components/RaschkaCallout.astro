@@ -1,0 +1,19 @@
+---
+import type { Model } from '../lib/schema';
+import { t, type Locale } from '../lib/i18n';
+
+interface Props {
+  model: Model;
+  locale: Locale;
+}
+
+const { model, locale } = Astro.props;
+const url = model.external_links.raschka_gallery;
+---
+
+{url && (
+  <a href={url} target="_blank" rel="noopener" class="card block p-3 my-4 hover:shadow-md transition-shadow"
+     style="border-left: 3px solid var(--color-accent)">
+    <span class="text-sm">{t(locale, 'raschka_cta')}</span>
+  </a>
+)}

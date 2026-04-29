@@ -1,0 +1,66 @@
+---
+import type { ModelEntry } from '../lib/site-data';
+import { t, type Locale } from '../lib/i18n';
+import { formatBytes } from '../lib/format';
+
+interface Props {
+  entry: ModelEntry;
+  locale: Locale;
+}
+
+const { entry, locale } = Astro.props;
+const derived = entry.derived;
+
+function formatTokens(n: number | 'per_token'): string {
+  if (n === 'per_token') return t(locale, 'kv_table_per_token');
+  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(0)} M`;
+  if (n >= 1_000) return `${(n / 1_000).toFixed(0)} K`;
+  return String(n);
+}
+
+const overrideSource =
+  derived?.kv_source.fp16 === 'override' || derived?.kv_source.fp16 === 'custom'
+    ? derived.kv_source.fp16
+    : null;
+---
+
+<section class="my-6">
+  <h2 class="text-xl font-semibold mb-2">{t(locale, 'kv_table_heading')}</h2>
+  <p class="muted text-xs mb-3">{t(locale, 'kv_table_caption')}</p>
+
+  {derived ? (
+    <div class="card overflow-x-auto">
+      <table class="w-full text-sm font-mono">
+        <thead>
+          <tr class="border-b" style="border-color: var(--color-border)">
+            <th class="text-left p-2 muted font-normal">Context</th>
+            <th class="text-right p-2 muted font-normal">FP16</th>
+            <th class="text-right p-2 muted font-normal">FP8</th>
+            <th class="text-right p-2 muted font-normal">INT4</th>
+          </tr>
+        </thead>
+        <tbody>
+          {derived.kv_table.map((row, i) => (
+            <tr class={i === 0 ? 'border-b font-semibold' : ''} style={i === 0 ? 'border-color: var(--color-border)' : ''}>
+              <td class="text-left p-2">{formatTokens(row.context_tokens)}</td>
+              <td class="text-right p-2">{formatBytes(row.fp16_bytes)}</td>
+              <td class="text-right p-2">{formatBytes(row.fp8_bytes)}</td>
+              <td class="text-right p-2">{formatBytes(row.int4_bytes)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  ) : (
+    <div class="callout">
+      Run <code class="kbd">pnpm derived</code> to populate KV cache numbers.
+    </div>
+  )}
+
+  {overrideSource && entry.model.kv_cache.source && (
+    <p class="muted text-xs mt-2" set:html={t(locale, 'kv_override_note', {
+      source: overrideSource,
+      link: `<a href="${entry.model.kv_cache.source}" target="_blank" rel="noopener">source</a>`,
+    })} />
+  )}
+</section>
