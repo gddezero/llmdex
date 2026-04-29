@@ -1,0 +1,72 @@
+slug: minimax-m2.5
+family: minimax
+display_name: MiniMax M2.5
+release_date: 2025-11-10
+license: minimax-license
+hf_repo: MiniMaxAI/MiniMax-M2.5
+homepage: https://www.minimaxi.com/
+
+i18n:
+  zh:
+    tagline: MiniMax M2.5 230B MoE，激活 22B
+  en:
+    tagline: MiniMax M2.5 230B MoE with 22B active
+
+external_links:
+  raschka_gallery: https://sebastianraschka.com/llm-architecture-gallery/#minimax-m2
+  hf_blog: ""
+  paper: ""
+
+architecture:
+  type: moe
+  attention: gqa
+  num_layers: 80
+  hidden_size: 6144
+  intermediate_size: 16384
+  num_attention_heads: 64
+  num_kv_heads: 8
+  head_dim: 128
+  vocab_size: 200064
+  max_position_embeddings: 1000000
+  tie_word_embeddings: false
+  moe:
+    num_experts: 32
+    num_experts_per_token: 2
+    num_shared_experts: 0
+    expert_intermediate_size: 16384
+    first_k_dense_replace: 4
+
+params:
+  total: 230000000000
+  active: 22000000000
+  embedding: 1228931072
+
+kv_cache:
+  override_bytes_per_token_per_layer:
+    fp16: null
+    fp8: null
+    int4: null
+  custom_attention_kind: null
+  source: ""
+  notes_zh: ""
+  notes_en: ""
+
+activation_overhead:
+  override_gb_per_card: null
+
+deployment_recipes:
+  - gpu: h200-141gb
+    sglang_url: https://docs.sglang.ai/
+    vllm_url: https://docs.vllm.ai/
+    notes_zh: 8×H200 + EP 推荐
+    notes_en: 8×H200 with EP recommended
+  - gpu: b200-180gb
+    sglang_url: https://docs.sglang.ai/
+    vllm_url: https://docs.vllm.ai/
+    notes_zh: 4×B200 单节点
+    notes_en: 4×B200 single node
+
+sources:
+  - kind: huggingface_config
+    url: https://huggingface.co/MiniMaxAI/MiniMax-M2.5/blob/main/config.json
+    fetched_at: 2026-04-29

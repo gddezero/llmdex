@@ -1,0 +1,66 @@
+slug: glm-5.1-32b
+family: glm
+display_name: GLM 5.1 32B
+release_date: 2026-02-20
+license: glm-license
+hf_repo: THUDM/glm-5.1-32b
+homepage: https://chatglm.cn/
+
+i18n:
+  zh:
+    tagline: GLM 5.1 32B，GQA，扩展 context 至 200K
+  en:
+    tagline: GLM 5.1 32B, GQA, extended context to 200K
+
+external_links:
+  raschka_gallery: https://sebastianraschka.com/llm-architecture-gallery/#glm
+  hf_blog: ""
+  paper: ""
+
+architecture:
+  type: dense
+  attention: gqa
+  num_layers: 64
+  hidden_size: 5120
+  intermediate_size: 17920
+  num_attention_heads: 40
+  num_kv_heads: 8
+  head_dim: 128
+  vocab_size: 151552
+  max_position_embeddings: 200000
+  tie_word_embeddings: false
+
+params:
+  total: 32000000000
+  active: 32000000000
+  embedding: 775946240
+
+kv_cache:
+  override_bytes_per_token_per_layer:
+    fp16: null
+    fp8: null
+    int4: null
+  custom_attention_kind: null
+  source: ""
+  notes_zh: ""
+  notes_en: ""
+
+activation_overhead:
+  override_gb_per_card: null
+
+deployment_recipes:
+  - gpu: h200-141gb
+    sglang_url: https://docs.sglang.ai/
+    vllm_url: https://docs.vllm.ai/
+    notes_zh: 单卡 H200 适合短 context；长 context 用 2×H200
+    notes_en: Single H200 for short context; 2×H200 for long context
+  - gpu: b200-180gb
+    sglang_url: https://docs.sglang.ai/
+    vllm_url: https://docs.vllm.ai/
+    notes_zh: 单卡 B200 200K context 可跑
+    notes_en: Single B200 handles 200K context
+
+sources:
+  - kind: huggingface_config
+    url: https://huggingface.co/THUDM/glm-5.1-32b/blob/main/config.json
+    fetched_at: 2026-04-29
