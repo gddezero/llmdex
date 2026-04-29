@@ -1,0 +1,26 @@
+---
+import SiteShell from '../../components/SiteShell.astro';
+import ModelCard from '../../components/ModelCard.astro';
+import { loadAllModels } from '../../lib/site-data';
+import { LOCALES, type Locale, t } from '../../lib/i18n';
+
+export function getStaticPaths() {
+  return LOCALES.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Locale;
+const entries = loadAllModels();
+---
+
+<SiteShell locale={lang} pathWithoutLocale="/" title={t(lang, 'nav_models')}>
+  <h1 class="text-2xl font-bold mb-1">{t(lang, 'site_title')}</h1>
+  <p class="muted mb-6">{t(lang, 'site_subtitle')}</p>
+
+  <div id="model-count" class="text-sm muted mb-3">
+    {t(lang, 'filter_count', { n: entries.length })}
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3" id="model-grid">
+    {entries.map((entry) => <ModelCard entry={entry} locale={lang} />)}
+  </div>
+</SiteShell>
