@@ -1,0 +1,70 @@
+---
+import type { ModelEntry } from '../lib/site-data';
+import { t, type Locale } from '../lib/i18n';
+
+interface Props {
+  entry: ModelEntry;
+  locale: Locale;
+}
+
+const { entry, locale } = Astro.props;
+const { model, meta } = entry;
+const tagline = model.i18n[locale].tagline;
+
+function formatParams(n: number): string {
+  if (n >= 1e12) return `${(n / 1e12).toFixed(1)} T`;
+  if (n >= 1e9) return `${(n / 1e9).toFixed(0)} B`;
+  if (n >= 1e6) return `${(n / 1e6).toFixed(0)} M`;
+  return n.toString();
+}
+
+function formatContext(n: number): string {
+  if (n >= 1e6) return `${(n / 1e6).toFixed(1)} M`;
+  if (n >= 1e3) return `${(n / 1e3).toFixed(0)} K`;
+  return n.toString();
+}
+
+const detailHref = `/${locale}/models/${model.slug}/`;
+---
+
+<a
+  class="card block p-4 hover:shadow-md transition-shadow"
+  href={detailHref}
+  data-card="model"
+  data-slug={model.slug}
+  data-display-name={model.display_name}
+  data-family={meta.family}
+  data-params-bucket={meta.paramsBucket}
+  data-attention={meta.attention}
+  data-moe={meta.isMoe ? 'true' : 'false'}
+  data-context-buckets={meta.contextBuckets.join(',')}
+>
+  <div class="flex items-baseline gap-2 mb-1">
+    <span class="font-semibold">{model.display_name}</span>
+    <span class="text-xs uppercase muted">{meta.family}</span>
+  </div>
+  <p class="text-sm muted mb-3 line-clamp-2">{tagline}</p>
+  <div class="grid grid-cols-4 gap-2 text-xs">
+    <div>
+      <div class="muted">{t(locale, 'specs_total_params')}</div>
+      <div class="font-mono">{formatParams(model.params.total)}</div>
+    </div>
+    <div>
+      <div class="muted">{t(locale, 'specs_active_params')}</div>
+      <div class="font-mono">{formatParams(model.params.active)}</div>
+    </div>
+    <div>
+      <div class="muted">{t(locale, 'specs_attention')}</div>
+      <div class="font-mono uppercase">{meta.attention}</div>
+    </div>
+    <div>
+      <div class="muted">{t(locale, 'specs_max_context')}</div>
+      <div class="font-mono">{formatContext(model.architecture.max_position_embeddings)}</div>
+    </div>
+  </div>
+  {meta.isMoe && (
+    <div class="mt-3 inline-block text-xs px-2 py-0.5 rounded" style="background: var(--color-accent-soft); color: var(--color-accent)">
+      MoE · {model.architecture.moe?.num_experts}E / top-{model.architecture.moe?.num_experts_per_token}
+    </div>
+  )}
+</a>
