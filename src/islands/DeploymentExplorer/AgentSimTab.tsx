@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import type { Model, GPU } from '../../lib/schema';
 import type { ExplorerState } from '../../lib/calc-presets';
 import { kvPerTokenPerLayer } from '../../lib/kv-formulas';
@@ -92,8 +93,24 @@ export function AgentSimTab({ model, gpu, state, i18n, onChange }: Props): React
         <p className="text-xs muted mt-1">per-card budget: {formatBytes(perCardKvBudget)}</p>
       </div>
 
-      <div data-chart="agent-series" className="card p-3 text-xs muted">
-        Chart in Task 10. Series length: {result.series.length}
+      <div className="card p-3">
+        <h4 className="text-sm font-semibold mb-2">{i18n.agent_chart_round}</h4>
+        <div style={{ width: '100%', height: 220 }}>
+          <ResponsiveContainer>
+            <LineChart data={result.series} margin={{ top: 8, right: 16, bottom: 8, left: 16 }}>
+              <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" />
+              <XAxis dataKey="round" stroke="var(--color-fg-muted)" tick={{ fontSize: 10 }} />
+              <YAxis tickFormatter={(v: number) => formatBytes(v).replace(' ', '')} stroke="var(--color-fg-muted)" tick={{ fontSize: 10 }} />
+              <Tooltip
+                formatter={(v: number, name: string) => [formatBytes(v), name === 'session_kv_bytes' ? i18n.agent_chart_session_kv : i18n.agent_chart_total_kv]}
+                labelFormatter={(label: number) => `${i18n.agent_chart_round}: ${label}`}
+                contentStyle={{ background: 'var(--color-card-bg)', border: '1px solid var(--color-border)', fontSize: 12 }}
+              />
+              <Line type="monotone" dataKey="session_kv_bytes" stroke="var(--color-accent)" dot={false} />
+              <Line type="monotone" dataKey="total_kv_bytes" stroke="var(--color-warn)" dot={false} />
+            </LineChart>
+          </ResponsiveContainer>
+        </div>
       </div>
 
       <div data-callout="agent-compare" className="text-xs muted">
