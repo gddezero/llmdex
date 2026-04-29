@@ -1,8 +1,10 @@
 import * as React from 'react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { Model, GPU } from '../../lib/schema';
 import type { ExplorerState } from '../../lib/calc-presets';
+import { decodeExplorerState, encodeExplorerState } from '../../lib/calc-url';
 import { SharedControls } from './SharedControls';
+import { PresetChips } from './PresetChips';
 import { KvCalcTab } from './KvCalcTab';
 
 interface Props {
@@ -13,7 +15,7 @@ interface Props {
   defaultNumCards: number;
 }
 
-function buildInitialState(p: Props): ExplorerState {
+function buildDefaults(p: Props): ExplorerState {
   return {
     gpu_slug: p.defaultGpuSlug,
     num_cards: p.defaultNumCards,
@@ -30,9 +32,30 @@ function buildInitialState(p: Props): ExplorerState {
 
 export default function DeploymentExplorer(props: Props): React.ReactElement {
   const { i18n } = props;
-  const [state, setState] = useState<ExplorerState>(() => buildInitialState(props));
+  const defaults = buildDefaults(props);
+  const [state, setState] = useState<ExplorerState>(defaults);
+
+  // On mount: read URL into state
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const url = new URL(window.location.href);
+    const decoded = decodeExplorerState(url.searchParams, defaults);
+    setState(decoded);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Whenever state changes, write to URL (replaceState, no reload)
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const url = new URL(window.location.href);
+    const params = encodeExplorerState(state);
+    history.replaceState(null, '', `${url.pathname}?${params.toString()}`);
+  }, [state]);
 
   const update = (patch: Partial<ExplorerState>): void => setState((prev) => ({ ...prev, ...patch }));
+  const replace = (next: ExplorerState): void => setState(next);
+
+  const gpu = props.gpus.find((g) => g.slug === state.gpu_slug);
 
   return (
     <section className="card p-4 my-6">
@@ -53,14 +76,22 @@ export default function DeploymentExplorer(props: Props): React.ReactElement {
         </button>
       </div>
 
+      {gpu && (
+        <PresetChips
+          model={props.model}
+          gpu_typical_cluster_unit={gpu.typical_cluster_unit}
+          i18n={i18n}
+          state={state}
+          onApply={replace}
+        />
+      )}
+
       <SharedControls state={state} gpus={props.gpus} i18n={i18n} onChange={update} />
 
       <div className="mt-4">
-        {state.active_tab === 'kv' && (() => {
-          const gpu = props.gpus.find((g) => g.slug === state.gpu_slug);
-          return gpu ? <KvCalcTab model={props.model} gpu={gpu} state={state} i18n={i18n} /> : <div className="callout text-xs">unknown GPU</div>;
-        })()}
+        {state.active_tab === 'kv' && gpu && <KvCalcTab model={props.model} gpu={gpu} state={state} i18n={i18n} />}
         {state.active_tab === 'agent' && <div data-tab="agent" className="muted text-xs">[Agent sim body — Task 9]</div>}
+        {!gpu && <div className="callout text-xs">unknown GPU: {state.gpu_slug}</div>}
       </div>
     </section>
   );
