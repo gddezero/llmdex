@@ -1,12 +1,14 @@
 import * as React from 'react';
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import type { Model, GPU } from '../../lib/schema';
 import type { ExplorerState } from '../../lib/calc-presets';
 import { decodeExplorerState, encodeExplorerState } from '../../lib/calc-url';
 import { SharedControls } from './SharedControls';
 import { PresetChips } from './PresetChips';
 import { KvCalcTab } from './KvCalcTab';
-import { AgentSimTab } from './AgentSimTab';
+
+// Lazy-load AgentSimTab so recharts (~110 KB gz) ships only when the user opens the Agent tab.
+const AgentSimTab = lazy(() => import('./AgentSimTab').then((m) => ({ default: m.AgentSimTab })));
 
 interface Props {
   model: Model;
@@ -31,19 +33,17 @@ function buildDefaults(p: Props): ExplorerState {
   };
 }
 
+function readInitialState(props: Props): ExplorerState {
+  const defaults = buildDefaults(props);
+  if (typeof window === 'undefined') return defaults;
+  const url = new URL(window.location.href);
+  return decodeExplorerState(url.searchParams, defaults);
+}
+
 export default function DeploymentExplorer(props: Props): React.ReactElement {
   const { i18n } = props;
-  const defaults = buildDefaults(props);
-  const [state, setState] = useState<ExplorerState>(defaults);
-
-  // On mount: read URL into state
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const url = new URL(window.location.href);
-    const decoded = decodeExplorerState(url.searchParams, defaults);
-    setState(decoded);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  // Lazy initializer reads URL synchronously on first render — no flash of default state.
+  const [state, setState] = useState<ExplorerState>(() => readInitialState(props));
 
   // Whenever state changes, write to URL (replaceState, no reload)
   useEffect(() => {
@@ -92,7 +92,9 @@ export default function DeploymentExplorer(props: Props): React.ReactElement {
       <div className="mt-4">
         {state.active_tab === 'kv' && gpu && <KvCalcTab model={props.model} gpu={gpu} state={state} i18n={i18n} />}
         {state.active_tab === 'agent' && gpu && (
-          <AgentSimTab model={props.model} gpu={gpu} state={state} i18n={i18n} onChange={update} />
+          <Suspense fallback={<div className="muted text-xs p-2">Loading…</div>}>
+            <AgentSimTab model={props.model} gpu={gpu} state={state} i18n={i18n} onChange={update} />
+          </Suspense>
         )}
         {!gpu && <div className="callout text-xs">unknown GPU: {state.gpu_slug}</div>}
       </div>
