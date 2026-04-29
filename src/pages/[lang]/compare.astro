@@ -1,0 +1,15 @@
+---
+import SiteShell from '../../components/SiteShell.astro';
+import { LOCALES, type Locale, t } from '../../lib/i18n';
+
+export function getStaticPaths() {
+  return LOCALES.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Locale;
+---
+
+<SiteShell locale={lang} pathWithoutLocale="/compare" title={t(lang, 'nav_compare')}>
+  <h1 class="text-2xl font-bold mb-4">{t(lang, 'compare_placeholder_title')}</h1>
+  <p class="muted">{t(lang, 'compare_placeholder_body')}</p>
+</SiteShell>
