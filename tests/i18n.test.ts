@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { t, type Locale } from '../src/lib/i18n';
+import { t } from '../src/lib/i18n';
 
 describe('t()', () => {
   it('returns Chinese string for zh locale', () => {
