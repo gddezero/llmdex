@@ -4,8 +4,9 @@ import KVTable from '../../../components/KVTable.astro';
 import SpecsTable from '../../../components/SpecsTable.astro';
 import RecipeTable from '../../../components/RecipeTable.astro';
 import RaschkaCallout from '../../../components/RaschkaCallout.astro';
-import { loadAllModels } from '../../../lib/site-data';
-import { LOCALES, type Locale, t } from '../../../lib/i18n';
+import DeploymentExplorer from '../../../islands/DeploymentExplorer/index.tsx';
+import { loadAllModels, loadAllGpus } from '../../../lib/site-data';
+import { LOCALES, type Locale, t, type StringKey } from '../../../lib/i18n';
 
 export function getStaticPaths() {
   const entries = loadAllModels();
@@ -21,6 +22,23 @@ export function getStaticPaths() {
 const { entry } = Astro.props;
 const lang = Astro.params.lang as Locale;
 const tagline = entry.model.i18n[lang].tagline;
+const gpus = loadAllGpus();
+
+const explorerKeys: StringKey[] = [
+  'explorer_tab_kv','explorer_tab_agent','explorer_gpu','explorer_num_cards','explorer_tp','explorer_ep','explorer_dp',
+  'explorer_weight_quant','explorer_kv_quant','explorer_mem_util','explorer_framework',
+  'explorer_constraints_ok','explorer_constraints_violations',
+  'explorer_budget_total','explorer_budget_after_util','explorer_budget_weight','explorer_budget_runtime','explorer_budget_activation','explorer_budget_kv',
+  'explorer_cluster_kv','explorer_capacity_label_single_long','explorer_capacity_label_medium','explorer_capacity_label_short_many','explorer_capacity_value','explorer_oom',
+  'explorer_preset_low_latency','explorer_preset_balanced','explorer_preset_high_throughput',
+  'agent_rounds','agent_in_per','agent_out_per','agent_prefix_hit','agent_concurrent',
+  'agent_chart_round','agent_chart_session_kv','agent_chart_total_kv','agent_final_kv',
+  'agent_oom_compare_prefix_off','agent_oom_compare_concurrent_one',
+];
+const explorerI18n: Record<string, string> = {};
+for (const k of explorerKeys) explorerI18n[k] = t(lang, k);
+
+const defaultGpu = gpus[0]!;
 ---
 
 <SiteShell locale={lang} pathWithoutLocale={`/models/${entry.model.slug}/`} title={entry.model.display_name}>
@@ -43,13 +61,12 @@ const tagline = entry.model.i18n[lang].tagline;
   <KVTable entry={entry} locale={lang} />
   <RecipeTable model={entry.model} locale={lang} />
 
-  <section class="my-6 card p-4 muted text-sm">
-    <h3 class="font-semibold mb-1">{t(lang, 'calculator_placeholder_title')}</h3>
-    <p>{t(lang, 'calculator_placeholder_body')}</p>
-  </section>
-
-  <section class="my-6 card p-4 muted text-sm">
-    <h3 class="font-semibold mb-1">{t(lang, 'agent_placeholder_title')}</h3>
-    <p>{t(lang, 'agent_placeholder_body')}</p>
-  </section>
+  <DeploymentExplorer
+    client:load
+    model={entry.model}
+    gpus={gpus}
+    i18n={explorerI18n}
+    defaultGpuSlug={defaultGpu.slug}
+    defaultNumCards={defaultGpu.typical_cluster_unit}
+  />
 </SiteShell>
