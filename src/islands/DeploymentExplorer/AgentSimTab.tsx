@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { useMemo } from 'react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import type { Model, GPU } from '../../lib/schema';
 import type { ExplorerState } from '../../lib/calc-presets';
@@ -19,14 +20,14 @@ export function AgentSimTab({ model, gpu, state, i18n, onChange }: Props): React
   const perLayer = kvPerTokenPerLayer(model, state.kv_quant).bytes_per_token_per_layer;
   const perTokenAllLayers = perLayer * model.architecture.num_layers;
 
-  const result = simulateAgent({
+  const result = useMemo(() => simulateAgent({
     perTokenKvBytes: perTokenAllLayers,
     rounds: state.rounds,
     inputTokensPerRound: state.in_per,
     outputTokensPerRound: state.out_per,
     prefixCacheHitRate: state.prefix_hit,
     concurrentSessions: state.concurrent,
-  });
+  }), [perTokenAllLayers, state.rounds, state.in_per, state.out_per, state.prefix_hit, state.concurrent]);
 
   let perCardKvBudget = 0;
   let fits = false;
@@ -43,6 +44,24 @@ export function AgentSimTab({ model, gpu, state, i18n, onChange }: Props): React
   } catch {
     /* swallow constraint errors; KV calc tab shows them */
   }
+
+  const noPrefixResult = useMemo(() => simulateAgent({
+    perTokenKvBytes: perTokenAllLayers,
+    rounds: state.rounds,
+    inputTokensPerRound: state.in_per,
+    outputTokensPerRound: state.out_per,
+    prefixCacheHitRate: 0,
+    concurrentSessions: state.concurrent,
+  }), [perTokenAllLayers, state.rounds, state.in_per, state.out_per, state.concurrent]);
+
+  const singleConcurrentResult = useMemo(() => simulateAgent({
+    perTokenKvBytes: perTokenAllLayers,
+    rounds: state.rounds,
+    inputTokensPerRound: state.in_per,
+    outputTokensPerRound: state.out_per,
+    prefixCacheHitRate: state.prefix_hit,
+    concurrentSessions: 1,
+  }), [perTokenAllLayers, state.rounds, state.in_per, state.out_per, state.prefix_hit]);
 
   return (
     <div className="space-y-4">
@@ -113,30 +132,10 @@ export function AgentSimTab({ model, gpu, state, i18n, onChange }: Props): React
         </div>
       </div>
 
-      {(() => {
-        const noPrefix = simulateAgent({
-          perTokenKvBytes: perTokenAllLayers,
-          rounds: state.rounds,
-          inputTokensPerRound: state.in_per,
-          outputTokensPerRound: state.out_per,
-          prefixCacheHitRate: 0,
-          concurrentSessions: state.concurrent,
-        });
-        const oneConcurrent = simulateAgent({
-          perTokenKvBytes: perTokenAllLayers,
-          rounds: state.rounds,
-          inputTokensPerRound: state.in_per,
-          outputTokensPerRound: state.out_per,
-          prefixCacheHitRate: state.prefix_hit,
-          concurrentSessions: 1,
-        });
-        return (
-          <ul className="text-xs muted space-y-1">
-            <li>{(i18n.agent_oom_compare_prefix_off ?? '{value}').replace('{value}', formatBytes(noPrefix.final_total_kv_bytes))}</li>
-            <li>{(i18n.agent_oom_compare_concurrent_one ?? '{value}').replace('{value}', formatBytes(oneConcurrent.final_total_kv_bytes))}</li>
-          </ul>
-        );
-      })()}
+      <ul className="text-xs muted space-y-1">
+        <li>{(i18n.agent_oom_compare_prefix_off ?? '{value}').replace('{value}', formatBytes(noPrefixResult.final_total_kv_bytes))}</li>
+        <li>{(i18n.agent_oom_compare_concurrent_one ?? '{value}').replace('{value}', formatBytes(singleConcurrentResult.final_total_kv_bytes))}</li>
+      </ul>
     </div>
   );
 }
