@@ -1,0 +1,55 @@
+---
+import SiteShell from '../../../components/SiteShell.astro';
+import KVTable from '../../../components/KVTable.astro';
+import SpecsTable from '../../../components/SpecsTable.astro';
+import RecipeTable from '../../../components/RecipeTable.astro';
+import RaschkaCallout from '../../../components/RaschkaCallout.astro';
+import { loadAllModels } from '../../../lib/site-data';
+import { LOCALES, type Locale, t } from '../../../lib/i18n';
+
+export function getStaticPaths() {
+  const entries = loadAllModels();
+  const out: Array<{ params: { lang: string; slug: string }; props: { entry: typeof entries[number] } }> = [];
+  for (const lang of LOCALES) {
+    for (const entry of entries) {
+      out.push({ params: { lang, slug: entry.model.slug }, props: { entry } });
+    }
+  }
+  return out;
+}
+
+const { entry } = Astro.props;
+const lang = Astro.params.lang as Locale;
+const tagline = entry.model.i18n[lang].tagline;
+---
+
+<SiteShell locale={lang} pathWithoutLocale={`/models/${entry.model.slug}/`} title={entry.model.display_name}>
+  <a href={`/${lang}/`} class="text-sm muted">{t(lang, 'back_home')}</a>
+
+  <header class="mb-4 mt-2">
+    <h1 class="text-3xl font-bold">{entry.model.display_name}</h1>
+    <p class="muted text-sm mt-1">
+      <span class="uppercase">{entry.model.family}</span>
+      {' · '}
+      {entry.model.release_date}
+      {' · '}
+      <a href={entry.model.homepage} target="_blank" rel="noopener">{entry.model.hf_repo} ↗</a>
+    </p>
+    <p class="mt-2">{tagline}</p>
+  </header>
+
+  <RaschkaCallout model={entry.model} locale={lang} />
+  <SpecsTable model={entry.model} locale={lang} />
+  <KVTable entry={entry} locale={lang} />
+  <RecipeTable model={entry.model} locale={lang} />
+
+  <section class="my-6 card p-4 muted text-sm">
+    <h3 class="font-semibold mb-1">{t(lang, 'calculator_placeholder_title')}</h3>
+    <p>{t(lang, 'calculator_placeholder_body')}</p>
+  </section>
+
+  <section class="my-6 card p-4 muted text-sm">
+    <h3 class="font-semibold mb-1">{t(lang, 'agent_placeholder_title')}</h3>
+    <p>{t(lang, 'agent_placeholder_body')}</p>
+  </section>
+</SiteShell>

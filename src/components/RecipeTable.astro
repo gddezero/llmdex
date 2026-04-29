@@ -1,0 +1,54 @@
+---
+import type { Model } from '../lib/schema';
+import { loadAllGpus } from '../lib/site-data';
+import { t, type Locale } from '../lib/i18n';
+
+interface Props {
+  model: Model;
+  locale: Locale;
+}
+
+const { model, locale } = Astro.props;
+const gpuMap = new Map(loadAllGpus().map((g) => [g.slug, g]));
+---
+
+<section class="my-6">
+  <h2 class="text-xl font-semibold mb-3">{t(locale, 'recipes_heading')}</h2>
+  {model.deployment_recipes.length > 0 ? (
+    <div class="card overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="border-b" style="border-color: var(--color-border)">
+            <th class="text-left p-2 muted font-normal">{t(locale, 'recipes_gpu')}</th>
+            <th class="text-left p-2 muted font-normal">{t(locale, 'recipes_links')}</th>
+            <th class="text-left p-2 muted font-normal">{t(locale, 'recipes_notes')}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {model.deployment_recipes.map((r) => {
+            const gpu = gpuMap.get(r.gpu);
+            const note = locale === 'zh' ? r.notes_zh : r.notes_en;
+            return (
+              <tr>
+                <td class="p-2">
+                  {gpu ? (
+                    <a href={`/${locale}/gpus/${gpu.slug}/`}>{gpu.display_name}</a>
+                  ) : (
+                    <span class="muted">{r.gpu}</span>
+                  )}
+                </td>
+                <td class="p-2 space-x-3">
+                  {r.sglang_url && <a href={r.sglang_url} target="_blank" rel="noopener">SGLang ↗</a>}
+                  {r.vllm_url && <a href={r.vllm_url} target="_blank" rel="noopener">vLLM ↗</a>}
+                </td>
+                <td class="p-2 muted">{note}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  ) : (
+    <p class="muted text-sm">No recipes yet.</p>
+  )}
+</section>
