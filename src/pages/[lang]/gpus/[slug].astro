@@ -1,0 +1,58 @@
+---
+import SiteShell from '../../../components/SiteShell.astro';
+import ModelCard from '../../../components/ModelCard.astro';
+import { loadAllGpus, modelsForGpu } from '../../../lib/site-data';
+import { LOCALES, type Locale, t } from '../../../lib/i18n';
+
+export function getStaticPaths() {
+  const gpus = loadAllGpus();
+  const out: Array<{ params: { lang: string; slug: string }; props: { gpu: typeof gpus[number] } }> = [];
+  for (const lang of LOCALES) {
+    for (const gpu of gpus) {
+      out.push({ params: { lang, slug: gpu.slug }, props: { gpu } });
+    }
+  }
+  return out;
+}
+
+const { gpu } = Astro.props;
+const lang = Astro.params.lang as Locale;
+const tagline = gpu.i18n[lang].tagline;
+const supported = modelsForGpu(gpu.slug);
+---
+
+<SiteShell locale={lang} pathWithoutLocale={`/gpus/${gpu.slug}/`} title={gpu.display_name}>
+  <a href={`/${lang}/gpus/`} class="text-sm muted">← {t(lang, 'nav_gpus')}</a>
+
+  <header class="mb-4 mt-2">
+    <h1 class="text-3xl font-bold">{gpu.display_name}</h1>
+    <p class="muted text-sm mt-1">
+      {gpu.form_factor.toUpperCase()} · {gpu.release_date}
+    </p>
+    <p class="mt-2">{tagline}</p>
+  </header>
+
+  <section class="my-6 card p-4">
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+      <div><div class="muted">Memory</div><div class="font-mono">{gpu.memory.capacity_gb} GB {gpu.memory.type}</div></div>
+      <div><div class="muted">Bandwidth</div><div class="font-mono">{gpu.memory.bandwidth_tb_s} TB/s</div></div>
+      <div><div class="muted">FP16 TFLOPS</div><div class="font-mono">{gpu.compute.fp16_tflops ?? '—'}</div></div>
+      <div><div class="muted">FP8 TFLOPS</div><div class="font-mono">{gpu.compute.fp8_tflops ?? '—'}</div></div>
+      <div><div class="muted">NVLink</div><div class="font-mono">{gpu.interconnect.intra_node}</div></div>
+      <div><div class="muted">Topology</div><div class="font-mono">{gpu.interconnect.topology}</div></div>
+      <div><div class="muted">Power</div><div class="font-mono">{gpu.power_w} W</div></div>
+      <div><div class="muted">Default unit</div><div class="font-mono">{gpu.typical_cluster_unit} cards</div></div>
+    </div>
+  </section>
+
+  <section class="my-6">
+    <h2 class="text-xl font-semibold mb-3">{t(lang, 'supported_models_heading')}</h2>
+    {supported.length > 0 ? (
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+        {supported.map((entry) => <ModelCard entry={entry} locale={lang} />)}
+      </div>
+    ) : (
+      <p class="muted text-sm">No recipes yet for this GPU.</p>
+    )}
+  </section>
+</SiteShell>

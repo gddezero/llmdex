@@ -1,0 +1,35 @@
+---
+import type { GPU } from '../lib/schema';
+import { type Locale } from '../lib/i18n';
+
+interface Props {
+  gpu: GPU;
+  locale: Locale;
+}
+
+const { gpu, locale } = Astro.props;
+const tagline = gpu.i18n[locale].tagline;
+const href = `/${locale}/gpus/${gpu.slug}/`;
+---
+
+<a class="card block p-4 hover:shadow-md transition-shadow" href={href}>
+  <div class="flex items-baseline gap-2 mb-1">
+    <span class="font-semibold">{gpu.display_name}</span>
+    <span class="text-xs uppercase muted">{gpu.form_factor}</span>
+  </div>
+  <p class="text-sm muted mb-3 line-clamp-2">{tagline}</p>
+  <div class="grid grid-cols-3 gap-2 text-xs">
+    <div>
+      <div class="muted">Memory</div>
+      <div class="font-mono">{gpu.memory.capacity_gb} GB {gpu.memory.type}</div>
+    </div>
+    <div>
+      <div class="muted">Bandwidth</div>
+      <div class="font-mono">{gpu.memory.bandwidth_tb_s} TB/s</div>
+    </div>
+    <div>
+      <div class="muted">FP8 TFLOPS</div>
+      <div class="font-mono">{gpu.compute.fp8_tflops ?? '—'}</div>
+    </div>
+  </div>
+</a>

@@ -1,0 +1,20 @@
+---
+import SiteShell from '../../../components/SiteShell.astro';
+import GpuCard from '../../../components/GpuCard.astro';
+import { loadAllGpus } from '../../../lib/site-data';
+import { LOCALES, type Locale, t } from '../../../lib/i18n';
+
+export function getStaticPaths() {
+  return LOCALES.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Locale;
+const gpus = loadAllGpus();
+---
+
+<SiteShell locale={lang} pathWithoutLocale="/gpus/" title={t(lang, 'nav_gpus')}>
+  <h1 class="text-2xl font-bold mb-4">{t(lang, 'nav_gpus')}</h1>
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+    {gpus.map((gpu) => <GpuCard gpu={gpu} locale={lang} />)}
+  </div>
+</SiteShell>
