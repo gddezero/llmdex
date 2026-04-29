@@ -1,15 +1,26 @@
 ---
 import SiteShell from '../../components/SiteShell.astro';
-import { LOCALES, type Locale, t } from '../../lib/i18n';
+import ComparePanel from '../../islands/ComparePanel.tsx';
+import { loadAllModels, loadAllGpus } from '../../lib/site-data';
+import { LOCALES, type Locale, t, type StringKey } from '../../lib/i18n';
 
 export function getStaticPaths() {
   return LOCALES.map((lang) => ({ params: { lang } }));
 }
 
 const lang = Astro.params.lang as Locale;
+const models = loadAllModels().map((e) => e.model);
+const gpus = loadAllGpus();
+
+const compareKeys: StringKey[] = [
+  'compare_pick_models','compare_clear',
+  'compare_row_per_token_kv','compare_row_kv_at_128k','compare_row_weight_fp16','compare_row_min_cards_h200','compare_row_recipes',
+];
+const i18n: Record<string, string> = {};
+for (const k of compareKeys) i18n[k] = t(lang, k);
 ---
 
 <SiteShell locale={lang} pathWithoutLocale="/compare" title={t(lang, 'nav_compare')}>
-  <h1 class="text-2xl font-bold mb-4">{t(lang, 'compare_placeholder_title')}</h1>
-  <p class="muted">{t(lang, 'compare_placeholder_body')}</p>
+  <h1 class="text-2xl font-bold mb-4">{t(lang, 'nav_compare')}</h1>
+  <ComparePanel client:load models={models} gpus={gpus} i18n={i18n} />
 </SiteShell>
