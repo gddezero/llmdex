@@ -3,7 +3,7 @@ import react from '@astrojs/react';
 import tailwind from '@astrojs/tailwind';
 
 export default defineConfig({
-  site: 'https://llmdex.example.com',
+  site: 'https://llmdex.pages.dev',
   output: 'static',
   i18n: {
     defaultLocale: 'zh',
