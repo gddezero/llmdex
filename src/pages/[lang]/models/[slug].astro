@@ -8,6 +8,7 @@ import DeploymentExplorer from '../../../islands/DeploymentExplorer/index.tsx';
 import FeedbackButton from '../../../islands/FeedbackButton.tsx';
 import { loadAllModels, loadAllGpus } from '../../../lib/site-data';
 import { LOCALES, type Locale, t, type StringKey } from '../../../lib/i18n';
+import { getFeedbackI18n } from '../../../lib/feedback-i18n';
 
 export function getStaticPaths() {
   const entries = loadAllModels();
@@ -76,18 +77,7 @@ const defaultGpu = gpus[0]!;
       client:visible
       context={{ section: `page model=${entry.model.slug}`, model_slug: entry.model.slug }}
       defaultKind="data-correction"
-      i18n={{
-        open: t(lang, 'feedback_open_button'),
-        title: t(lang, 'feedback_modal_title'),
-        kind_label: t(lang, 'feedback_kind_label'),
-        kind_data_correction: t(lang, 'feedback_kind_data_correction'),
-        kind_recipe_stale: t(lang, 'feedback_kind_recipe_stale'),
-        kind_formula_mismatch: t(lang, 'feedback_kind_formula_mismatch'),
-        kind_dead_link: t(lang, 'feedback_kind_dead_link'),
-        notes_label: t(lang, 'feedback_notes_label'),
-        submit: t(lang, 'feedback_submit'),
-        cancel: t(lang, 'feedback_cancel'),
-      }}
+      i18n={getFeedbackI18n(lang)}
     />
   </div>
 </SiteShell>

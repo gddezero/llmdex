@@ -2,6 +2,7 @@
 import type { ModelEntry } from '../lib/site-data';
 import { t, type Locale } from '../lib/i18n';
 import { formatBytes } from '../lib/format';
+import { getFeedbackI18n } from '../lib/feedback-i18n';
 import FeedbackButton from '../islands/FeedbackButton.tsx';
 
 interface Props {
@@ -32,18 +33,7 @@ const overrideSource =
       client:visible
       context={{ section: `kv-table model=${entry.model.slug}`, model_slug: entry.model.slug }}
       defaultKind="data-correction"
-      i18n={{
-        open: t(locale, 'feedback_open_button'),
-        title: t(locale, 'feedback_modal_title'),
-        kind_label: t(locale, 'feedback_kind_label'),
-        kind_data_correction: t(locale, 'feedback_kind_data_correction'),
-        kind_recipe_stale: t(locale, 'feedback_kind_recipe_stale'),
-        kind_formula_mismatch: t(locale, 'feedback_kind_formula_mismatch'),
-        kind_dead_link: t(locale, 'feedback_kind_dead_link'),
-        notes_label: t(locale, 'feedback_notes_label'),
-        submit: t(locale, 'feedback_submit'),
-        cancel: t(locale, 'feedback_cancel'),
-      }}
+      i18n={getFeedbackI18n(locale)}
     />
   </div>
   <p class="muted text-xs mb-3">{t(locale, 'kv_table_caption')}</p>

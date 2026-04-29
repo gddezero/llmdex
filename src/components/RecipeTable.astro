@@ -2,6 +2,7 @@
 import type { Model } from '../lib/schema';
 import { loadAllGpus } from '../lib/site-data';
 import { t, type Locale } from '../lib/i18n';
+import { getFeedbackI18n } from '../lib/feedback-i18n';
 import FeedbackButton from '../islands/FeedbackButton.tsx';
 
 interface Props {
@@ -45,18 +46,7 @@ const gpuMap = new Map(loadAllGpus().map((g) => [g.slug, g]));
                     client:visible
                     context={{ section: `recipe model=${model.slug} gpu=${r.gpu}`, model_slug: model.slug, gpu_slug: r.gpu }}
                     defaultKind="recipe-stale"
-                    i18n={{
-                      open: t(locale, 'feedback_open_button'),
-                      title: t(locale, 'feedback_modal_title'),
-                      kind_label: t(locale, 'feedback_kind_label'),
-                      kind_data_correction: t(locale, 'feedback_kind_data_correction'),
-                      kind_recipe_stale: t(locale, 'feedback_kind_recipe_stale'),
-                      kind_formula_mismatch: t(locale, 'feedback_kind_formula_mismatch'),
-                      kind_dead_link: t(locale, 'feedback_kind_dead_link'),
-                      notes_label: t(locale, 'feedback_notes_label'),
-                      submit: t(locale, 'feedback_submit'),
-                      cancel: t(locale, 'feedback_cancel'),
-                    }}
+                    i18n={getFeedbackI18n(locale)}
                   />
                 </td>
                 <td class="p-2 muted">{note}</td>
