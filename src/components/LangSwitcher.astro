@@ -1,0 +1,16 @@
+---
+import { t, type Locale } from '../lib/i18n';
+
+interface Props {
+  current: Locale;
+  pathWithoutLocale: string;
+}
+
+const { current, pathWithoutLocale } = Astro.props;
+const other: Locale = current === 'zh' ? 'en' : 'zh';
+const otherUrl = `/${other}${pathWithoutLocale}`;
+---
+
+<a href={otherUrl} class="text-sm muted hover:underline">
+  {t(other, other === 'en' ? 'switch_to_en' : 'switch_to_zh')}
+</a>
