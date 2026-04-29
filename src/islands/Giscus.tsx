@@ -14,7 +14,12 @@ interface Props {
   };
 }
 
-export default function GiscusIsland({ repo, repoId, category, categoryId, mapping, lang, i18n }: Props): React.ReactElement {
+export default function GiscusIsland({ repo, repoId, category, categoryId, mapping, lang, i18n }: Props): React.ReactElement | null {
+  // Skip rendering entirely when env vars are not configured — avoids Giscus's
+  // "configuration error" UI on local/preview builds without secrets.
+  if (!repoId || !categoryId) {
+    return null;
+  }
   return (
     <section className="my-8">
       <h3 className="text-sm font-semibold mb-1">{i18n.heading}</h3>

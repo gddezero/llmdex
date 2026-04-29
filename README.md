@@ -31,6 +31,10 @@ CI（`.github/workflows/deploy.yml`）在 push 到 main 时自动构建并部署
 
 详见 `docs/launch-checklist.md`。
 
+### 注意：`pnpm cross-check` 退出码
+
+`pnpm cross-check` 拉 HF `config.json` 与本地 YAML 对照。若某个 `hf_repo` 指向的是旧版本（例如 `MiniMax-M2.5` 仓库实际包含 M2 架构），脚本会报 mismatch 并 exit 1。**这是预期** —— CI 用 `continue-on-error: true` 容忍。本地跑出 exit 1 不阻断 launch；按 `docs/launch-checklist.md` 第 1 步逐条人工核对即可。
+
 ## 贡献
 
 见 [docs/contributing.md](docs/contributing.md)。
