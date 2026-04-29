@@ -1,17 +1,18 @@
 import { describe, it, expect } from 'vitest';
-import { loadAllModels, loadAllGpus, getModelBySlug, getGpuBySlug } from '../src/lib/site-data';
+import { loadAllModels, loadAllGpus, getModelBySlug, getGpuBySlug, type ModelEntry } from '../src/lib/site-data';
+import type { GPU } from '../src/lib/schema';
 
 describe('site-data loaders', () => {
   it('loadAllModels returns at least the 2 seeded models', () => {
     const items = loadAllModels();
-    const slugs = items.map((e) => e.model.slug).sort();
+    const slugs = items.map((e: ModelEntry) => e.model.slug).sort();
     expect(slugs).toContain('gemma-4-27b');
     expect(slugs).toContain('deepseek-v3.2');
   });
 
   it('loadAllGpus returns h200-141gb', () => {
     const gpus = loadAllGpus();
-    expect(gpus.map((g) => g.slug)).toContain('h200-141gb');
+    expect(gpus.map((g: GPU) => g.slug)).toContain('h200-141gb');
   });
 
   it('getModelBySlug works', () => {
