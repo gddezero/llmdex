@@ -1,5 +1,6 @@
 ---
 import { t, type Locale } from '../lib/i18n';
+import { withBase } from '../lib/url';
 
 interface Props {
   current: Locale;
@@ -8,7 +9,7 @@ interface Props {
 
 const { current, pathWithoutLocale } = Astro.props;
 const other: Locale = current === 'zh' ? 'en' : 'zh';
-const otherUrl = `/${other}${pathWithoutLocale}`;
+const otherUrl = withBase(`/${other}${pathWithoutLocale}`);
 ---
 
 <a href={otherUrl} class="text-sm muted hover:underline">

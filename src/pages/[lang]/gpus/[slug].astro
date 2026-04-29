@@ -3,6 +3,7 @@ import SiteShell from '../../../components/SiteShell.astro';
 import ModelCard from '../../../components/ModelCard.astro';
 import { loadAllGpus, modelsForGpu } from '../../../lib/site-data';
 import { LOCALES, type Locale, t } from '../../../lib/i18n';
+import { withBase } from '../../../lib/url';
 
 export function getStaticPaths() {
   const gpus = loadAllGpus();
@@ -22,7 +23,7 @@ const supported = modelsForGpu(gpu.slug);
 ---
 
 <SiteShell locale={lang} pathWithoutLocale={`/gpus/${gpu.slug}/`} title={gpu.display_name}>
-  <a href={`/${lang}/gpus/`} class="text-sm muted">← {t(lang, 'nav_gpus')}</a>
+  <a href={withBase(`/${lang}/gpus/`)} class="text-sm muted">← {t(lang, 'nav_gpus')}</a>
 
   <header class="mb-4 mt-2">
     <h1 class="text-3xl font-bold">{gpu.display_name}</h1>

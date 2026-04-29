@@ -2,6 +2,7 @@
 import type { Model } from '../lib/schema';
 import { loadAllGpus } from '../lib/site-data';
 import { t, type Locale } from '../lib/i18n';
+import { withBase } from '../lib/url';
 import { getFeedbackI18n } from '../lib/feedback-i18n';
 import FeedbackButton from '../islands/FeedbackButton.tsx';
 
@@ -34,7 +35,7 @@ const gpuMap = new Map(loadAllGpus().map((g) => [g.slug, g]));
               <tr>
                 <td class="p-2">
                   {gpu ? (
-                    <a href={`/${locale}/gpus/${gpu.slug}/`}>{gpu.display_name}</a>
+                    <a href={withBase(`/${locale}/gpus/${gpu.slug}/`)}>{gpu.display_name}</a>
                   ) : (
                     <span class="muted">{r.gpu}</span>
                   )}

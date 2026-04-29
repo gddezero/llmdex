@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import { t, type Locale } from '../lib/i18n';
+import { withBase } from '../lib/url';
 import LangSwitcher from './LangSwitcher.astro';
 
 interface Props {
@@ -24,12 +25,12 @@ const fullTitle = title ? `${title} · ${t(locale, 'site_title')}` : t(locale, '
   <body class="min-h-screen flex flex-col">
     <header class="border-b" style="border-color: var(--color-border)">
       <div class="max-w-6xl mx-auto px-4 py-3 flex items-center gap-6">
-        <a href={`/${locale}/`} class="font-bold text-lg">{t(locale, 'site_title')}</a>
+        <a href={withBase(`/${locale}/`)} class="font-bold text-lg">{t(locale, 'site_title')}</a>
         <nav class="flex gap-4 text-sm muted">
-          <a href={`/${locale}/`}>{t(locale, 'nav_models')}</a>
-          <a href={`/${locale}/gpus/`}>{t(locale, 'nav_gpus')}</a>
-          <a href={`/${locale}/compare`}>{t(locale, 'nav_compare')}</a>
-          <a href={`/${locale}/about`}>{t(locale, 'nav_about')}</a>
+          <a href={withBase(`/${locale}/`)}>{t(locale, 'nav_models')}</a>
+          <a href={withBase(`/${locale}/gpus/`)}>{t(locale, 'nav_gpus')}</a>
+          <a href={withBase(`/${locale}/compare`)}>{t(locale, 'nav_compare')}</a>
+          <a href={withBase(`/${locale}/about`)}>{t(locale, 'nav_about')}</a>
         </nav>
         <div class="ml-auto">
           <LangSwitcher current={locale} pathWithoutLocale={pathWithoutLocale} />

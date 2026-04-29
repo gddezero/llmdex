@@ -1,6 +1,7 @@
 ---
 import type { GPU } from '../lib/schema';
 import { t, type Locale } from '../lib/i18n';
+import { withBase } from '../lib/url';
 
 interface Props {
   gpu: GPU;
@@ -9,7 +10,7 @@ interface Props {
 
 const { gpu, locale } = Astro.props;
 const tagline = gpu.i18n[locale].tagline;
-const href = `/${locale}/gpus/${gpu.slug}/`;
+const href = withBase(`/${locale}/gpus/${gpu.slug}/`);
 ---
 
 <a class="card block p-4 hover:shadow-md transition-shadow" href={href}>

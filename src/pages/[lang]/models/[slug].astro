@@ -10,6 +10,7 @@ import GiscusIsland from '../../../islands/Giscus.tsx';
 import { loadAllModels, loadAllGpus } from '../../../lib/site-data';
 import { LOCALES, type Locale, t, type StringKey } from '../../../lib/i18n';
 import { getFeedbackI18n } from '../../../lib/feedback-i18n';
+import { withBase } from '../../../lib/url';
 
 export function getStaticPaths() {
   const entries = loadAllModels();
@@ -45,7 +46,7 @@ const defaultGpu = gpus[0]!;
 ---
 
 <SiteShell locale={lang} pathWithoutLocale={`/models/${entry.model.slug}/`} title={entry.model.display_name}>
-  <a href={`/${lang}/`} class="text-sm muted">{t(lang, 'back_home')}</a>
+  <a href={withBase(`/${lang}/`)} class="text-sm muted">{t(lang, 'back_home')}</a>
 
   <header class="mb-4 mt-2">
     <h1 class="text-3xl font-bold">{entry.model.display_name}</h1>

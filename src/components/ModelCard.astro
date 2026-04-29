@@ -1,6 +1,7 @@
 ---
 import type { ModelEntry } from '../lib/site-data';
 import { t, type Locale } from '../lib/i18n';
+import { withBase } from '../lib/url';
 
 interface Props {
   entry: ModelEntry;
@@ -24,7 +25,7 @@ function formatContext(n: number): string {
   return n.toString();
 }
 
-const detailHref = `/${locale}/models/${model.slug}/`;
+const detailHref = withBase(`/${locale}/models/${model.slug}/`);
 ---
 
 <a

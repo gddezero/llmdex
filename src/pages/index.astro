@@ -1,3 +1,4 @@
 ---
-return Astro.redirect('/zh/');
+import { withBase } from '../lib/url';
+return Astro.redirect(withBase('/zh/'));
 ---
