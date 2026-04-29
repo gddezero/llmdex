@@ -1,4 +1,22 @@
 {
+  "deepseek-v3.2": {
+    "per_token_kv_fp16": 70272,
+    "per_token_kv_fp8": 35136,
+    "per_token_kv_int4": 17568,
+    "weight_bytes_fp16": 1476200000000,
+    "weight_bytes_fp8": 738100000000,
+    "weight_bytes_int4": 369050000000,
+    "kv_source_fp16": "formula"
+  },
+  "deepseek-v4": {
+    "per_token_kv_fp16": 133120,
+    "per_token_kv_fp8": 66560,
+    "per_token_kv_int4": 33280,
+    "weight_bytes_fp16": 3520000000000.0005,
+    "weight_bytes_fp8": 1760000000000.0002,
+    "weight_bytes_int4": 880000000000.0001,
+    "kv_source_fp16": "formula"
+  },
   "gemma-4-27b": {
     "per_token_kv_fp16": 507904,
     "per_token_kv_fp8": 253952,
@@ -8,13 +26,76 @@
     "weight_bytes_int4": 14850000000.000002,
     "kv_source_fp16": "formula"
   },
-  "deepseek-v3.2": {
+  "glm-5-9b": {
+    "per_token_kv_fp16": 81920,
+    "per_token_kv_fp8": 40960,
+    "per_token_kv_int4": 20480,
+    "weight_bytes_fp16": 19800000000,
+    "weight_bytes_fp8": 9900000000,
+    "weight_bytes_int4": 4950000000,
+    "kv_source_fp16": "formula"
+  },
+  "glm-5.1-32b": {
+    "per_token_kv_fp16": 262144,
+    "per_token_kv_fp8": 131072,
+    "per_token_kv_int4": 65536,
+    "weight_bytes_fp16": 70400000000,
+    "weight_bytes_fp8": 35200000000,
+    "weight_bytes_int4": 17600000000,
+    "kv_source_fp16": "formula"
+  },
+  "kimi-k2.5": {
     "per_token_kv_fp16": 70272,
     "per_token_kv_fp8": 35136,
     "per_token_kv_int4": 17568,
-    "weight_bytes_fp16": 1476200000000,
-    "weight_bytes_fp8": 738100000000,
-    "weight_bytes_int4": 369050000000,
+    "weight_bytes_fp16": 2200000000000,
+    "weight_bytes_fp8": 1100000000000,
+    "weight_bytes_int4": 550000000000,
+    "kv_source_fp16": "formula"
+  },
+  "kimi-k2.6": {
+    "per_token_kv_fp16": 70272,
+    "per_token_kv_fp8": 35136,
+    "per_token_kv_int4": 17568,
+    "weight_bytes_fp16": 2200000000000,
+    "weight_bytes_fp8": 1100000000000,
+    "weight_bytes_int4": 550000000000,
+    "kv_source_fp16": "formula"
+  },
+  "minimax-m2.5": {
+    "per_token_kv_fp16": 327680,
+    "per_token_kv_fp8": 163840,
+    "per_token_kv_int4": 81920,
+    "weight_bytes_fp16": 506000000000.00006,
+    "weight_bytes_fp8": 253000000000.00003,
+    "weight_bytes_int4": 126500000000.00002,
+    "kv_source_fp16": "formula"
+  },
+  "minimax-m2.7": {
+    "per_token_kv_fp16": 327680,
+    "per_token_kv_fp8": 163840,
+    "per_token_kv_int4": 81920,
+    "weight_bytes_fp16": 1003200000000.0001,
+    "weight_bytes_fp8": 501600000000.00006,
+    "weight_bytes_int4": 250800000000.00003,
+    "kv_source_fp16": "formula"
+  },
+  "qwen-3.5-32b": {
+    "per_token_kv_fp16": 262144,
+    "per_token_kv_fp8": 131072,
+    "per_token_kv_int4": 65536,
+    "weight_bytes_fp16": 70400000000,
+    "weight_bytes_fp8": 35200000000,
+    "weight_bytes_int4": 17600000000,
+    "kv_source_fp16": "formula"
+  },
+  "qwen-3.6": {
+    "per_token_kv_fp16": 327680,
+    "per_token_kv_fp8": 163840,
+    "per_token_kv_int4": 81920,
+    "weight_bytes_fp16": 517000000000.00006,
+    "weight_bytes_fp8": 258500000000.00003,
+    "weight_bytes_int4": 129250000000.00002,
     "kv_source_fp16": "formula"
   }
 }
