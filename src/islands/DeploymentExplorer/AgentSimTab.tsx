@@ -1,0 +1,104 @@
+import * as React from 'react';
+import type { Model, GPU } from '../../lib/schema';
+import type { ExplorerState } from '../../lib/calc-presets';
+import { kvPerTokenPerLayer } from '../../lib/kv-formulas';
+import { simulateAgent } from '../../lib/agent-sim';
+import { computeBudget } from '../../lib/gpu-budget';
+import { formatBytes } from '../../lib/format';
+
+interface Props {
+  model: Model;
+  gpu: GPU;
+  state: ExplorerState;
+  i18n: Record<string, string>;
+  onChange: (patch: Partial<ExplorerState>) => void;
+}
+
+export function AgentSimTab({ model, gpu, state, i18n, onChange }: Props): React.ReactElement {
+  const perLayer = kvPerTokenPerLayer(model, state.kv_quant).bytes_per_token_per_layer;
+  const perTokenAllLayers = perLayer * model.architecture.num_layers;
+
+  const result = simulateAgent({
+    perTokenKvBytes: perTokenAllLayers,
+    rounds: state.rounds,
+    inputTokensPerRound: state.in_per,
+    outputTokensPerRound: state.out_per,
+    prefixCacheHitRate: state.prefix_hit,
+    concurrentSessions: state.concurrent,
+  });
+
+  let perCardKvBudget = 0;
+  let fits = false;
+  try {
+    const budget = computeBudget({
+      model, gpu,
+      plan: { num_cards: state.num_cards, TP: state.TP, EP: state.EP, DP: state.DP },
+      weightQuant: state.weight_quant,
+      framework: state.framework,
+      memUtil: state.mem_util,
+    });
+    perCardKvBudget = budget.per_card_kv_budget_bytes;
+    fits = result.final_total_kv_bytes <= budget.cluster_kv_total_bytes;
+  } catch {
+    /* swallow constraint errors; KV calc tab shows them */
+  }
+
+  return (
+    <div className="space-y-4">
+      <div className="grid grid-cols-2 md:grid-cols-3 gap-3 text-sm">
+        <label className="flex flex-col">
+          <span className="muted text-xs">{i18n.agent_rounds}: {state.rounds}</span>
+          <input type="range" min={1} max={50} step={1} value={state.rounds}
+            onChange={(e) => onChange({ rounds: Number(e.target.value) })}
+          />
+        </label>
+        <label className="flex flex-col">
+          <span className="muted text-xs">{i18n.agent_in_per}: {state.in_per}</span>
+          <input type="range" min={10} max={5000} step={10} value={state.in_per}
+            onChange={(e) => onChange({ in_per: Number(e.target.value) })}
+          />
+        </label>
+        <label className="flex flex-col">
+          <span className="muted text-xs">{i18n.agent_out_per}: {state.out_per}</span>
+          <input type="range" min={10} max={5000} step={10} value={state.out_per}
+            onChange={(e) => onChange({ out_per: Number(e.target.value) })}
+          />
+        </label>
+        <label className="flex flex-col">
+          <span className="muted text-xs">{i18n.agent_prefix_hit}: {(state.prefix_hit * 100).toFixed(0)}%</span>
+          <input type="range" min={0} max={1} step={0.01} value={state.prefix_hit}
+            onChange={(e) => onChange({ prefix_hit: Number(e.target.value) })}
+          />
+        </label>
+        <label className="flex flex-col">
+          <span className="muted text-xs">{i18n.agent_concurrent}: {state.concurrent}</span>
+          <input type="range" min={1} max={1024} step={1} value={state.concurrent}
+            onChange={(e) => onChange({ concurrent: Number(e.target.value) })}
+          />
+        </label>
+      </div>
+
+      <div className="card p-3">
+        <h4 className="text-sm font-semibold mb-2">{i18n.agent_final_kv}</h4>
+        <p className="text-2xl font-mono">
+          {formatBytes(result.final_total_kv_bytes)}
+          {' '}
+          {fits ? (
+            <span className="text-xs text-[var(--color-accent)]">{i18n.explorer_constraints_ok}</span>
+          ) : (
+            <span className="text-xs">{i18n.explorer_oom}</span>
+          )}
+        </p>
+        <p className="text-xs muted mt-1">per-card budget: {formatBytes(perCardKvBudget)}</p>
+      </div>
+
+      <div data-chart="agent-series" className="card p-3 text-xs muted">
+        Chart in Task 10. Series length: {result.series.length}
+      </div>
+
+      <div data-callout="agent-compare" className="text-xs muted">
+        OOM compare callouts in Task 11.
+      </div>
+    </div>
+  );
+}

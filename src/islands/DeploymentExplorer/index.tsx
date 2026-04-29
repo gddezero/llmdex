@@ -6,6 +6,7 @@ import { decodeExplorerState, encodeExplorerState } from '../../lib/calc-url';
 import { SharedControls } from './SharedControls';
 import { PresetChips } from './PresetChips';
 import { KvCalcTab } from './KvCalcTab';
+import { AgentSimTab } from './AgentSimTab';
 
 interface Props {
   model: Model;
@@ -90,7 +91,9 @@ export default function DeploymentExplorer(props: Props): React.ReactElement {
 
       <div className="mt-4">
         {state.active_tab === 'kv' && gpu && <KvCalcTab model={props.model} gpu={gpu} state={state} i18n={i18n} />}
-        {state.active_tab === 'agent' && <div data-tab="agent" className="muted text-xs">[Agent sim body — Task 9]</div>}
+        {state.active_tab === 'agent' && gpu && (
+          <AgentSimTab model={props.model} gpu={gpu} state={state} i18n={i18n} onChange={update} />
+        )}
         {!gpu && <div className="callout text-xs">unknown GPU: {state.gpu_slug}</div>}
       </div>
     </section>
