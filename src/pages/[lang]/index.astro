@@ -1,6 +1,7 @@
 ---
 import SiteShell from '../../components/SiteShell.astro';
 import ModelCard from '../../components/ModelCard.astro';
+import FilterBar from '../../islands/FilterBar.tsx';
 import { loadAllModels } from '../../lib/site-data';
 import { LOCALES, type Locale, t } from '../../lib/i18n';
 
@@ -10,9 +11,35 @@ export function getStaticPaths() {
 
 const lang = Astro.params.lang as Locale;
 const entries = loadAllModels();
+
+const filterI18n = {
+  search: t(lang, 'filter_search_placeholder'),
+  family: t(lang, 'filter_family'),
+  params: t(lang, 'filter_params'),
+  attention: t(lang, 'filter_attention'),
+  moe: t(lang, 'filter_moe'),
+  context: t(lang, 'filter_context'),
+  clear: t(lang, 'filter_clear'),
+  countTemplate: t(lang, 'filter_count', { n: '{n}' }),
+  paramsLabels: {
+    lt_10b: t(lang, 'params_bucket_lt_10b'),
+    '10_100b': t(lang, 'params_bucket_10_100b'),
+    '100_500b': t(lang, 'params_bucket_100_500b'),
+    '500b_plus': t(lang, 'params_bucket_500b_plus'),
+  },
+  contextLabels: {
+    '32k': t(lang, 'context_bucket_32k'),
+    '128k': t(lang, 'context_bucket_128k'),
+    '1m': t(lang, 'context_bucket_1m'),
+  },
+  yes: t(lang, 'yes'),
+  no: t(lang, 'no'),
+};
 ---
 
 <SiteShell locale={lang} pathWithoutLocale="/" title={t(lang, 'nav_models')}>
+  <FilterBar slot="filter" i18n={filterI18n} client:load />
+
   <h1 class="text-2xl font-bold mb-1">{t(lang, 'site_title')}</h1>
   <p class="muted mb-6">{t(lang, 'site_subtitle')}</p>
 
